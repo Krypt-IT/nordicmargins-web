@@ -144,7 +144,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   <div class="authcard">
     <svg viewBox="0 0 60 64" fill="none" stroke="#172321" stroke-width="6" stroke-linecap="square" width="44" height="47"><path d="M16 24 L30 10 L44 24"/><path d="M10 40 L30 20 L50 40"/><path d="M4 56 L30 30 L56 56"/></svg>
     <h1>Marginal</h1>
-    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.4</span></p>
+    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.5</span></p>
     <div class="seg" role="tablist"><button type="button" id="mLogin" aria-pressed="true">Logga in</button><button type="button" id="mSignup" aria-pressed="false">Skapa konto</button></div>
     <form id="authForm">
       <label for="aEmail">E-post</label><input class="f" id="aEmail" type="email" autocomplete="email" required>
@@ -252,9 +252,9 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   </div>
   <div class="box" id="impBox">
     <h2 style="font-size:18px;margin-bottom:4px">Importera prislista</h2>
-    <p class="hint" style="margin:0 0 12px">Ladda upp en prislista (Excel eller CSV) eller en följesedel (PDF) från din grossist, till exempel Menigo, Martin &amp; Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.</p>
+    <p class="hint" style="margin:0 0 12px">Ladda upp en prislista (Excel eller CSV), en följesedel (PDF) eller en e-faktura (XML) från din grossist, till exempel Menigo, Martin &amp; Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.</p>
     <label class="btn ghost" for="impFile" style="display:flex;align-items:center;justify-content:center;width:100%;cursor:pointer">Välj fil</label>
-    <input type="file" id="impFile" accept=".xlsx,.xls,.csv,text/csv,.pdf,application/pdf" hidden>
+    <input type="file" id="impFile" accept=".xlsx,.xls,.csv,text/csv,.pdf,application/pdf,.xml,text/xml,application/xml" hidden>
     <div id="impStep" hidden></div>
     <p class="msg" id="impMsg" role="status"></p>
   </div>
@@ -417,9 +417,9 @@ const EN={
 'Importera prislista':'Import price list','Ladda upp en Excel- eller CSV-fil från din grossist, till exempel Menigo, Martin & Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.':'Upload an Excel or CSV file from your wholesaler, such as Menigo, Martin & Servera or Svensk Cater. Prices are updated and food cost is recalculated.',
 'Välj fil':'Choose file','Artikelnummer / EAN':'Item number / EAN','Pris (kr)':'Price (kr)','– Ingen –':'– None –','Varor som finns i appen':'Items already in the app','Varav med nytt pris':'With a new price','Nya varor i filen':'New items in the file',
 'Nu':'Now','Nytt':'New','Ändring':'Change','Uppdatera priser':'Update prices','Läser filen …':'Reading file …','Filen verkar vara tom.':'The file seems to be empty.',
-'Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.':'Could not read the file. Save it as .xlsx or .csv and try again.','Importverktyget har inte laddats än. Försök igen om en stund.':'The import tool has not loaded yet. Try again in a moment.',
+'Kunde inte läsa XML-filen. Den behöver vara en e-faktura (Peppol eller Svefaktura).':'Could not read the XML file. It needs to be an e-invoice (Peppol or Svefaktura).','Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.':'Could not read the file. Save it as .xlsx or .csv and try again.','Importverktyget har inte laddats än. Försök igen om en stund.':'The import tool has not loaded yet. Try again in a moment.',
 'Sortera lagerplatser automatiskt':'Sort storage areas automatically','Allt ser rätt ut':'Everything looks right',
-'Ladda upp en prislista (Excel eller CSV) eller en följesedel (PDF) från din grossist, till exempel Menigo, Martin & Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.':'Upload a price list (Excel or CSV) or a delivery note (PDF) from your wholesaler, such as Menigo, Martin & Servera or Svensk Cater. Prices are updated and food cost is recalculated.',
+'Ladda upp en prislista (Excel eller CSV), en följesedel (PDF) eller en e-faktura (XML) från din grossist, till exempel Menigo, Martin & Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.':'Upload a price list (Excel or CSV), a delivery note (PDF) or an e-invoice (XML) from your wholesaler, such as Menigo, Martin & Servera or Svensk Cater. Prices are updated and food cost is recalculated.',
 'Antal (valfritt)':'Quantity (optional)','Lägg in antalen i lagret som en leverans (räknas även in i månadens inköp)':"Add the quantities to stock as a delivery (also counted in this month's purchases)",
 'Har du följesedeln som PDF? Ladda upp den i stället':'Have the delivery note as a PDF? Upload it instead','Kunde inte läsa PDF:en. Den behöver vara elektronisk (text som går att markera), inte inskannad.':'Could not read the PDF. It must be electronic (selectable text), not scanned.',
 /* PDF / CSV / delning */
@@ -746,6 +746,20 @@ function guessCols(head){const used=new Set(),m={};
 function findHeader(rows){let bi=0,bs=-1;rows.slice(0,20).forEach((r,i)=>{const sc=r.reduce((a,c)=>a+(Object.values(KEYS).some(ks=>score(c,ks)>0)?1:0),0);if(sc>bs){bs=sc;bi=i}});return bi}
 const priceNum=v=>{if(typeof v==='number')return v;const t=String(v??'').replace(/[^\d,.\-]/g,'').replace(/\s/g,'');if(!t)return NaN;const x=t.includes(',')&&t.lastIndexOf(',')>t.lastIndexOf('.')?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');return parseFloat(x)};
 function unitOf(t){const u=norm(t);if(/^(kg|kilo)/.test(u))return'kg';if(/^(l|liter|lit)$/.test(u)||u==='lt')return'l';if(/^(st|styck|pcs)/.test(u))return'st';if(/flaska|fl$/.test(u))return'flaska';if(/knippe/.test(u))return'knippe';return u?'förp':'st'}
+function xmlTable(txt){const d=new DOMParser().parseFromString(txt,'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('xml');
+  const all=(el,n)=>[...el.getElementsByTagName('*')].filter(e=>e.localName===n),kid=(el,n)=>el&&[...el.children].find(e=>e.localName===n),path=(el,...ns)=>{for(const n of ns){el=kid(el,n);if(!el)return null}return el},tx=e=>e?e.textContent.trim():'';
+  const U={KGM:'kg',GRM:'g',LTR:'l',H87:'st',EA:'st',PCE:'st',C62:'st',NAR:'st',BO:'flaska',BX:'förp',CT:'förp',CS:'förp',PK:'förp',PA:'förp',BG:'förp',CA:'förp',TN:'förp',KT:'förp'};
+  let lines=all(d,'InvoiceLine');if(!lines.length)lines=all(d,'CreditNoteLine');if(!lines.length)throw new Error('xml');
+  const sup=tx(path(d.documentElement,'AccountingSupplierParty','Party','PartyName','Name'))||tx(path(d.documentElement,'AccountingSupplierParty','Party','PartyLegalEntity','RegistrationName'))||tx(path(d.documentElement,'SellerSupplierParty','Party','PartyName','Name'))||tx(path(d.documentElement,'SellerParty','Party','PartyName','Name'));
+  const rows=[['Artikelnummer','Benämning','Enhet','Antal','À-pris']];
+  for(const l of lines){const q=kid(l,'InvoicedQuantity')||kid(l,'CreditedQuantity'),it=kid(l,'Item'),pr=kid(l,'Price')||kid(l,'BasePrice');
+    const qty=parseFloat(tx(q))||0,uc=q?(q.getAttribute('unitCode')||q.getAttribute('quantityUnitCode')||''):'';
+    const code=tx(path(it,'SellersItemIdentification','ID'))||tx(path(it,'StandardItemIdentification','ID'))||tx(path(it,'BuyersItemIdentification','ID'));
+    const name=tx(kid(it,'Name'))||tx(kid(it,'Description'));
+    let price=parseFloat(tx(kid(pr,'PriceAmount')));const bq=parseFloat(tx(kid(pr,'BaseQuantity')));if(isFinite(price)&&bq>0)price=price/bq;
+    if(!(price>0)){const ext=parseFloat(tx(kid(l,'LineExtensionAmount')));if(ext>0&&qty)price=ext/qty}
+    if(name&&price>0)rows.push([code,name,U[uc.toUpperCase()]||uc||'st',qty||'',Math.round(price*10000)/10000])}
+  return{rows,sup}}
 async function pdfTable(buf){
   if(!window.pdfjsLib)throw new Error('pdf');
   try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){}
@@ -780,16 +794,17 @@ function impRender(){const {head,m}=IMP;const opt=f=>`<select class="f" data-col
 }
 function unitPriceFor(h){const i=h.i,x=h.x;return i&&i.ps>1&&x.unit==='förp'?Math.round(x.price/i.ps*10000)/10000:x.price}
 $('impFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  if(!window.XLSX&&!/\.pdf$/i.test(f.name)){imsg('Importverktyget har inte laddats än. Försök igen om en stund.');return}
+  const isXml=/\.xml$/i.test(f.name)||/xml/.test(f.type);
+  if(!window.XLSX&&!/\.(pdf|xml)$/i.test(f.name)){imsg('Importverktyget har inte laddats än. Försök igen om en stund.');return}
   imsg('Läser filen …');
   const isPdf=/\.pdf$/i.test(f.name)||f.type==='application/pdf';
-  try{const buf=await f.arrayBuffer();let rows;
-    if(isPdf){rows=await pdfTable(buf)}else{const wb=XLSX.read(buf,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
+  try{const buf=await f.arrayBuffer();let rows,xsup='';
+    if(isXml){const r=xmlTable(new TextDecoder('utf-8').decode(buf));rows=r.rows;xsup=r.sup}else if(isPdf){rows=await pdfTable(buf)}else{const wb=XLSX.read(buf,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
     rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));
     if(!rows.length){imsg('Filen verkar vara tom.');return}
     const h=findHeader(rows),head=rows[h].map(c=>String(c).trim());
-    IMP={file:f.name,isPdf,rows,h,head,m:guessCols(head),addNew:false,book:isPdf,sup:/menigo/i.test(f.name)?'Menigo':/servera/i.test(f.name)?'Martin & Servera':''};
-    imsg('');impRender()}catch(err){imsg(isPdf?'Kunde inte läsa PDF:en. Den behöver vara elektronisk (text som går att markera), inte inskannad.':'Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.')}});
+    IMP={file:f.name,isPdf,rows,h,head,m:guessCols(head),addNew:false,book:isPdf,sup:xsup?(/menigo/i.test(xsup)?'Menigo':/servera/i.test(xsup)?'Martin & Servera':xsup):/menigo/i.test(f.name)?'Menigo':/servera/i.test(f.name)?'Martin & Servera':''};
+    imsg('');impRender()}catch(err){imsg(isXml?'Kunde inte läsa XML-filen. Den behöver vara en e-faktura (Peppol eller Svefaktura).':isPdf?'Kunde inte läsa PDF:en. Den behöver vara elektronisk (text som går att markera), inte inskannad.':'Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.')}});
 $('impStep').addEventListener('change',e=>{const t=e.target;if(!IMP)return;
   if(t.dataset.col){IMP.m[t.dataset.col]=t.value===''?undefined:+t.value;impRender()}
   if(t.id==='impNew')IMP.addNew=t.checked;if(t.id==='impBook')IMP.book=t.checked;if(t.id==='impSup')IMP.sup=t.value});
