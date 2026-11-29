@@ -65,6 +65,8 @@ label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .btn{height:48px;border:0;border-radius:12px;background:var(--g);color:#F5F1E8;font:600 16px Inter,sans-serif;padding:0 18px;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--soft);border:1px solid var(--line)}
+#subBar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 18px 12px;padding:10px 14px;border-radius:12px;background:var(--m);color:#172321;font-size:14px}#subBar button{background:#172321;color:#F5F1E8;border:0;border-radius:10px;padding:8px 12px;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+#paywall{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}#paywall .pw{max-width:420px;width:100%;text-align:center}#paywall .btn{display:block;width:100%;margin-top:10px;text-decoration:none;line-height:48px;padding:0}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 18px 12px}
 .sum{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);gap:10px}
 .sum:first-of-type{border-top:0}.sum b{white-space:nowrap}
@@ -144,7 +146,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   <div class="authcard">
     <svg viewBox="0 0 60 64" fill="none" stroke="#172321" stroke-width="6" stroke-linecap="square" width="44" height="47"><path d="M16 24 L30 10 L44 24"/><path d="M10 40 L30 20 L50 40"/><path d="M4 56 L30 30 L56 56"/></svg>
     <h1>Marginal</h1>
-    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.6</span></p>
+    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.7</span></p>
     <div class="seg" role="tablist"><button type="button" id="mLogin" aria-pressed="true">Logga in</button><button type="button" id="mSignup" aria-pressed="false">Skapa konto</button></div>
     <form id="authForm">
       <label for="aEmail">E-post</label><input class="f" id="aEmail" type="email" autocomplete="email" required>
@@ -192,6 +194,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   <div class="hero" id="hero"></div>
 </header>
 
+<div id="subBar" hidden><span id="subBarTxt"></span><button type="button" id="subBarBtn">Välj abonnemang</button></div>
 <section id="v-inv">
   <div class="chips" id="locs"></div>
   <p class="hint pad" style="padding-bottom:0;margin-bottom:10px">Skanna en vara eller räkna med + och −. Allt sparas direkt.</p>
@@ -293,8 +296,8 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   <div class="pad"><h2>Restaurang och personal</h2></div>
   <div class="box" id="subBox">
     <h2 style="font-size:18px;margin-bottom:4px">Abonnemang</h2>
-    <p class="hint" style="margin:0 0 12px">30 dagar gratis, sedan dras beloppet automatiskt. Du kan säga upp när du vill.</p>
-    <div class="grid2"><a class="btn" id="subM" href="https://buy.stripe.com/9B6dR99TU5jd2II6r877O00" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">299 kr/mån</a><a class="btn ghost" id="subY" href="https://buy.stripe.com/28E4gz1no12X2II3eW77O01" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">2 990 kr/år</a></div>
+    <p class="hint" style="margin:0 0 12px" id="subState">30 dagar gratis, sedan dras beloppet automatiskt. Du kan säga upp när du vill.</p>
+    <div class="grid2"><a class="btn" id="subM" data-sub href="https://buy.stripe.com/9B6dR99TU5jd2II6r877O00" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">299 kr/mån</a><a class="btn ghost" id="subY" data-sub href="https://buy.stripe.com/28E4gz1no12X2II3eW77O01" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">2 990 kr/år</a></div>
     <p class="hint" style="margin:10px 0 0;font-size:13px">Årspriset motsvarar två månader gratis. Betalning sker säkert via Stripe.</p>
   </div>
   <div class="box">
@@ -328,6 +331,15 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   <div class="top2" id="liveLoc">Skannar</div>
   <div class="bar2"><div class="toast" id="toast">Håll streckkoden i rutan</div><button class="btn" id="liveDone" type="button" style="width:100%;background:var(--m);color:#172321">Klar</button></div>
 </div>
+<div id="paywall" hidden role="dialog" aria-modal="true" aria-labelledby="pwH"><div class="pw">
+  <h2 id="pwH" style="margin:0 0 8px">Testperioden är slut</h2>
+  <p class="hint">Tack för att du har testat Marginal! Välj ett abonnemang för att fortsätta. Allt du har lagt in finns kvar.</p>
+  <a class="btn" data-sub href="https://buy.stripe.com/9B6dR99TU5jd2II6r877O00" target="_blank" rel="noopener">299 kr/mån</a>
+  <a class="btn ghost" data-sub href="https://buy.stripe.com/28E4gz1no12X2II3eW77O01" target="_blank" rel="noopener">2 990 kr/år</a>
+  <button class="btn ghost" type="button" id="pwCheck">Jag har betalat – uppdatera</button>
+  <p class="hint" style="margin-top:14px;font-size:13px">Frågor? Mejla info@nordicmargins.se</p>
+  <button type="button" id="pwOut" style="background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;font:inherit">Logga ut</button>
+</div></div>
 <p class="foot"><span id="who"></span><span id="sync"></span><br><button class="btn ghost" id="logout" style="margin-top:10px;height:44px">Logga ut</button></p>
 </div>
 
@@ -423,7 +435,7 @@ const EN={
 'Importera prislista':'Import price list','Ladda upp en Excel- eller CSV-fil från din grossist, till exempel Menigo, Martin & Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.':'Upload an Excel or CSV file from your wholesaler, such as Menigo, Martin & Servera or Svensk Cater. Prices are updated and food cost is recalculated.',
 'Välj fil':'Choose file','Artikelnummer / EAN':'Item number / EAN','Pris (kr)':'Price (kr)','– Ingen –':'– None –','Varor som finns i appen':'Items already in the app','Varav med nytt pris':'With a new price','Nya varor i filen':'New items in the file',
 'Nu':'Now','Nytt':'New','Ändring':'Change','Uppdatera priser':'Update prices','Läser filen …':'Reading file …','Filen verkar vara tom.':'The file seems to be empty.',
-'Abonnemang':'Subscription','30 dagar gratis, sedan dras beloppet automatiskt. Du kan säga upp när du vill.':'30 days free, then you are charged automatically. Cancel any time.','299 kr/mån':'SEK 299/month','2 990 kr/år':'SEK 2,990/year','Årspriset motsvarar två månader gratis. Betalning sker säkert via Stripe.':'The yearly price gives you two months free. Payment is handled securely by Stripe.','Kunde inte läsa XML-filen. Den behöver vara en e-faktura (Peppol eller Svefaktura).':'Could not read the XML file. It needs to be an e-invoice (Peppol or Svefaktura).','Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.':'Could not read the file. Save it as .xlsx or .csv and try again.','Importverktyget har inte laddats än. Försök igen om en stund.':'The import tool has not loaded yet. Try again in a moment.',
+'Abonnemang':'Subscription','Välj abonnemang':'Choose plan','Testperioden är slut':'Your free trial has ended','Tack för att du har testat Marginal! Välj ett abonnemang för att fortsätta. Allt du har lagt in finns kvar.':'Thanks for trying Marginal! Choose a plan to continue. Everything you have entered is still here.','Jag har betalat – uppdatera':'I have paid – refresh','Frågor? Mejla info@nordicmargins.se':'Questions? Email info@nordicmargins.se','30 dagar gratis, sedan dras beloppet automatiskt. Du kan säga upp när du vill.':'30 days free, then you are charged automatically. Cancel any time.','299 kr/mån':'SEK 299/month','2 990 kr/år':'SEK 2,990/year','Årspriset motsvarar två månader gratis. Betalning sker säkert via Stripe.':'The yearly price gives you two months free. Payment is handled securely by Stripe.','Kunde inte läsa XML-filen. Den behöver vara en e-faktura (Peppol eller Svefaktura).':'Could not read the XML file. It needs to be an e-invoice (Peppol or Svefaktura).','Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.':'Could not read the file. Save it as .xlsx or .csv and try again.','Importverktyget har inte laddats än. Försök igen om en stund.':'The import tool has not loaded yet. Try again in a moment.',
 'Sortera lagerplatser automatiskt':'Sort storage areas automatically','Allt ser rätt ut':'Everything looks right',
 'Ladda upp en prislista (Excel eller CSV), en följesedel (PDF) eller en e-faktura (XML) från din grossist, till exempel Menigo, Martin & Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.':'Upload a price list (Excel or CSV), a delivery note (PDF) or an e-invoice (XML) from your wholesaler, such as Menigo, Martin & Servera or Svensk Cater. Prices are updated and food cost is recalculated.',
 'Antal (valfritt)':'Quantity (optional)','Lägg in antalen i lagret som en leverans (räknas även in i månadens inköp)':"Add the quantities to stock as a delivery (also counted in this month's purchases)",
@@ -531,8 +543,28 @@ const dt=s=>new Date(s).toLocaleDateString('sv-SE')+' '+new Date(s).toLocaleTime
 const syncMsg=t=>{$('sync').textContent=t?' · '+t:''};
 const OBX='marginal-outbox';let outbox=[];try{outbox=JSON.parse(localStorage.getItem(OBX))||[]}catch(e){}
 const saveOb=()=>{try{localStorage.setItem(OBX,JSON.stringify(outbox))}catch(e){}};
-function subLinks(){['subM','subY'].forEach(id=>{const a=$(id);if(!a)return;const u=new URL(a.getAttribute('href').split('?')[0]);if(ME)u.searchParams.set('prefilled_email',ME);if(RID)u.searchParams.set('client_reference_id',RID);u.searchParams.set('locale',LANG==='en'?'en':'sv');a.setAttribute('href',u.toString())})}
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#subM,#subY'))subLinks()},true);
+function subLinks(){document.querySelectorAll('[data-sub]').forEach(a=>{const u=new URL(a.getAttribute('href').split('?')[0]);if(ME)u.searchParams.set('prefilled_email',ME);if(RID)u.searchParams.set('client_reference_id',RID);u.searchParams.set('locale',LANG==='en'?'en':'sv');a.setAttribute('href',u.toString())})}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sub]'))subLinks()},true);
+let SUB=null;
+async function checkSub(){if(!RID)return;let row=null;
+  try{const {data,error}=await sb.from('subscriptions').select('trial_end,status,free_until').eq('restaurant_id',RID).maybeSingle();if(error)throw error;row=data;try{localStorage.setItem('marginal-sub-'+RID,JSON.stringify(row))}catch(e){}}
+  catch(e){try{row=JSON.parse(localStorage.getItem('marginal-sub-'+RID)||'null')}catch(_){}}
+  SUB=row;subUI()}
+function subState(){const r=SUB;if(!r)return{k:'ok'};
+  if(['active','trialing','past_due'].includes(r.status))return{k:'paid'};
+  if(r.free_until&&new Date(r.free_until+'T23:59:59')>=new Date())return{k:'free'};
+  const left=Math.ceil((new Date(r.trial_end)-Date.now())/864e5);
+  return left>0?{k:'trial',left}:{k:'over'}}
+function subUI(){const st=subState();
+  $('paywall').hidden=st.k!=='over';
+  $('subBar').hidden=!(st.k==='trial'&&st.left<=10);
+  if(st.k==='trial')$('subBarTxt').textContent=LANG==='en'?(st.left===1?'1 day left of your free trial':st.left+' days left of your free trial'):(st.left===1?'1 dag kvar av testperioden':st.left+' dagar kvar av testperioden');
+  const t=$('subState');if(t)t.textContent=st.k==='paid'?(LANG==='en'?'Your subscription is active. Thank you!':'Ditt abonnemang är aktivt. Tack!'):st.k==='free'?(LANG==='en'?'You have free access during the pilot.':'Ni har fri tillgång under piloten.'):st.k==='trial'?(LANG==='en'?st.left+' days left of your free trial. Choose a plan to continue afterwards.':st.left+' dagar kvar av testperioden. Välj ett abonnemang för att fortsätta efteråt.'):(LANG==='en'?'Choose a plan to continue.':'Välj ett abonnemang för att fortsätta.')}
+$('subBarBtn').addEventListener('click',()=>{show('set');setTimeout(()=>$('subBox').scrollIntoView({block:'start',behavior:'smooth'}),200)});
+$('pwCheck').addEventListener('click',async()=>{$('pwCheck').textContent=LANG==='en'?'Checking …':'Kollar …';await checkSub();$('pwCheck').textContent=LANG==='en'?'I have paid – refresh':'Jag har betalat – uppdatera';if(subState().k==='over')alertMsg()});
+function alertMsg(){const h=$('paywall').querySelector('.hint');h.textContent=LANG==='en'?'We could not see the payment yet. Wait a minute and try again, or email info@nordicmargins.se.':'Vi ser inte betalningen än. Vänta en minut och försök igen, eller mejla info@nordicmargins.se.'}
+$('pwOut').addEventListener('click',()=>{$('paywall').hidden=true;logout()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RID)checkSub()});
 function cacheS(){if(!RID)return;try{localStorage.setItem('marginal-cache-'+RID,JSON.stringify({S,RID,ROLE,ME,at:Date.now()}));localStorage.setItem('marginal-last',RID)}catch(e){}}
 function readCache(rid){try{return JSON.parse(localStorage.getItem('marginal-cache-'+(rid||localStorage.getItem('marginal-last'))))}catch(e){return null}}
 const netErr=e=>!navigator.onLine||/fetch|network|load failed|timeout/i.test(String(e&&(e.message||e)));
@@ -578,10 +610,10 @@ async function afterLogin(session){
   ME=(session.user.email||'').toLowerCase();$('who').textContent=ME;subLinks();
   try{await sb.rpc('accept_invites')}catch(e){}
   const {data,error}=await sb.from('members').select('restaurant_id, role, restaurants(name)').eq('user_id',session.user.id).limit(1);
-  if(error){const c=readCache();if(c&&netErr(error)){RID=c.RID;ROLE=c.ROLE;S=c.S;S.dlv=S.dlv||[];$('restName').textContent=S.rest||'Beta';screen('app');show('inv');showSync();return}screen('auth');am('Inloggad, men kunde inte hämta restaurangen: '+error.message);return}
+  if(error){const c=readCache();if(c&&netErr(error)){RID=c.RID;ROLE=c.ROLE;S=c.S;S.dlv=S.dlv||[];$('restName').textContent=S.rest||'Beta';screen('app');show('inv');showSync();checkSub();return}screen('auth');am('Inloggad, men kunde inte hämta restaurangen: '+error.message);return}
   if(!data||!data.length){screen('setup');$('setup1').hidden=false;$('setup2').hidden=true;return}
   RID=data[0].restaurant_id;ROLE=data[0].role;S.rest=data[0].restaurants?data[0].restaurants.name:'';$('restName').textContent=S.rest||'Beta';
-  await load();screen('app');show('inv');showSync();
+  await load();screen('app');show('inv');showSync();checkSub();
 }
 let mode='login';
 function setMode(m){mode=m;$('mLogin').setAttribute('aria-pressed',m==='login');$('mSignup').setAttribute('aria-pressed',m==='signup');
@@ -611,7 +643,7 @@ $('sCreate').addEventListener('click',async()=>{const n=$('sRest').value.trim();
 $('sRecheck').addEventListener('click',async()=>{const {data}=await sb.auth.getSession();if(data.session){$('sMsg').textContent='Kollar …';await afterLogin(data.session);if(!$('setup').hidden)$('sMsg').textContent='Ingen inbjudan hittades för '+ME+'.'}});
 $('sSeed').addEventListener('click',async()=>{$('sMsg').textContent='Lägger in exempel …';try{await seed();await load();$('sMsg').textContent='';screen('app');show('inv')}catch(e){$('sMsg').textContent='Något gick fel: '+(e.message||e)}});
 $('sEmpty').addEventListener('click',async()=>{await load();screen('app');show('inv')});
-async function logout(){await sb.auth.signOut();RID=null;S={items:[],dishes:[],ib:0,buy:0,rest:'',hist:[]};screen('auth')}
+async function logout(){await sb.auth.signOut();RID=null;SUB=null;$('paywall').hidden=true;$('subBar').hidden=true;S={items:[],dishes:[],ib:0,buy:0,rest:'',hist:[]};screen('auth')}
 $('logout').addEventListener('click',logout);$('sLogout').addEventListener('click',logout);
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;screen('auth');$('aLogin').textContent='Spara nytt lösenord';am('Skriv ett nytt lösenord och tryck på knappen.')}});
 setTimeout(()=>{if(!$('splash').hidden)screen('auth')},8000);
