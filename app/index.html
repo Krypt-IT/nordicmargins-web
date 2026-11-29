@@ -144,7 +144,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   <div class="authcard">
     <svg viewBox="0 0 60 64" fill="none" stroke="#172321" stroke-width="6" stroke-linecap="square" width="44" height="47"><path d="M16 24 L30 10 L44 24"/><path d="M10 40 L30 20 L50 40"/><path d="M4 56 L30 30 L56 56"/></svg>
     <h1>Marginal</h1>
-    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.5</span></p>
+    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.6</span></p>
     <div class="seg" role="tablist"><button type="button" id="mLogin" aria-pressed="true">Logga in</button><button type="button" id="mSignup" aria-pressed="false">Skapa konto</button></div>
     <form id="authForm">
       <label for="aEmail">E-post</label><input class="f" id="aEmail" type="email" autocomplete="email" required>
@@ -291,6 +291,12 @@ nav button[aria-current=true] svg{color:#1f7a4d}
 
 <section id="v-set" hidden>
   <div class="pad"><h2>Restaurang och personal</h2></div>
+  <div class="box" id="subBox">
+    <h2 style="font-size:18px;margin-bottom:4px">Abonnemang</h2>
+    <p class="hint" style="margin:0 0 12px">30 dagar gratis, sedan dras beloppet automatiskt. Du kan säga upp när du vill.</p>
+    <div class="grid2"><a class="btn" id="subM" href="https://buy.stripe.com/9B6dR99TU5jd2II6r877O00" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">299 kr/mån</a><a class="btn ghost" id="subY" href="https://buy.stripe.com/28E4gz1no12X2II3eW77O01" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">2 990 kr/år</a></div>
+    <p class="hint" style="margin:10px 0 0;font-size:13px">Årspriset motsvarar två månader gratis. Betalning sker säkert via Stripe.</p>
+  </div>
   <div class="box">
     <label for="rName">Restaurangens namn</label>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px"><input class="f" id="rName"><button class="btn" id="rSave" type="button">Spara</button></div>
@@ -417,7 +423,7 @@ const EN={
 'Importera prislista':'Import price list','Ladda upp en Excel- eller CSV-fil från din grossist, till exempel Menigo, Martin & Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.':'Upload an Excel or CSV file from your wholesaler, such as Menigo, Martin & Servera or Svensk Cater. Prices are updated and food cost is recalculated.',
 'Välj fil':'Choose file','Artikelnummer / EAN':'Item number / EAN','Pris (kr)':'Price (kr)','– Ingen –':'– None –','Varor som finns i appen':'Items already in the app','Varav med nytt pris':'With a new price','Nya varor i filen':'New items in the file',
 'Nu':'Now','Nytt':'New','Ändring':'Change','Uppdatera priser':'Update prices','Läser filen …':'Reading file …','Filen verkar vara tom.':'The file seems to be empty.',
-'Kunde inte läsa XML-filen. Den behöver vara en e-faktura (Peppol eller Svefaktura).':'Could not read the XML file. It needs to be an e-invoice (Peppol or Svefaktura).','Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.':'Could not read the file. Save it as .xlsx or .csv and try again.','Importverktyget har inte laddats än. Försök igen om en stund.':'The import tool has not loaded yet. Try again in a moment.',
+'Abonnemang':'Subscription','30 dagar gratis, sedan dras beloppet automatiskt. Du kan säga upp när du vill.':'30 days free, then you are charged automatically. Cancel any time.','299 kr/mån':'SEK 299/month','2 990 kr/år':'SEK 2,990/year','Årspriset motsvarar två månader gratis. Betalning sker säkert via Stripe.':'The yearly price gives you two months free. Payment is handled securely by Stripe.','Kunde inte läsa XML-filen. Den behöver vara en e-faktura (Peppol eller Svefaktura).':'Could not read the XML file. It needs to be an e-invoice (Peppol or Svefaktura).','Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.':'Could not read the file. Save it as .xlsx or .csv and try again.','Importverktyget har inte laddats än. Försök igen om en stund.':'The import tool has not loaded yet. Try again in a moment.',
 'Sortera lagerplatser automatiskt':'Sort storage areas automatically','Allt ser rätt ut':'Everything looks right',
 'Ladda upp en prislista (Excel eller CSV), en följesedel (PDF) eller en e-faktura (XML) från din grossist, till exempel Menigo, Martin & Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.':'Upload a price list (Excel or CSV), a delivery note (PDF) or an e-invoice (XML) from your wholesaler, such as Menigo, Martin & Servera or Svensk Cater. Prices are updated and food cost is recalculated.',
 'Antal (valfritt)':'Quantity (optional)','Lägg in antalen i lagret som en leverans (räknas även in i månadens inköp)':"Add the quantities to stock as a delivery (also counted in this month's purchases)",
@@ -525,6 +531,8 @@ const dt=s=>new Date(s).toLocaleDateString('sv-SE')+' '+new Date(s).toLocaleTime
 const syncMsg=t=>{$('sync').textContent=t?' · '+t:''};
 const OBX='marginal-outbox';let outbox=[];try{outbox=JSON.parse(localStorage.getItem(OBX))||[]}catch(e){}
 const saveOb=()=>{try{localStorage.setItem(OBX,JSON.stringify(outbox))}catch(e){}};
+function subLinks(){['subM','subY'].forEach(id=>{const a=$(id);if(!a)return;const u=new URL(a.getAttribute('href').split('?')[0]);if(ME)u.searchParams.set('prefilled_email',ME);if(RID)u.searchParams.set('client_reference_id',RID);u.searchParams.set('locale',LANG==='en'?'en':'sv');a.setAttribute('href',u.toString())})}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#subM,#subY'))subLinks()},true);
 function cacheS(){if(!RID)return;try{localStorage.setItem('marginal-cache-'+RID,JSON.stringify({S,RID,ROLE,ME,at:Date.now()}));localStorage.setItem('marginal-last',RID)}catch(e){}}
 function readCache(rid){try{return JSON.parse(localStorage.getItem('marginal-cache-'+(rid||localStorage.getItem('marginal-last'))))}catch(e){return null}}
 const netErr=e=>!navigator.onLine||/fetch|network|load failed|timeout/i.test(String(e&&(e.message||e)));
@@ -567,7 +575,7 @@ const am=t=>{$('aMsg').textContent=t};
 function screen(w){$('splash').hidden=true;$('auth').hidden=w!=='auth';$('setup').hidden=w!=='setup';$('app').hidden=w!=='app';$('nav').hidden=w!=='app'}
 let recovering=false;
 async function afterLogin(session){
-  ME=(session.user.email||'').toLowerCase();$('who').textContent=ME;
+  ME=(session.user.email||'').toLowerCase();$('who').textContent=ME;subLinks();
   try{await sb.rpc('accept_invites')}catch(e){}
   const {data,error}=await sb.from('members').select('restaurant_id, role, restaurants(name)').eq('user_id',session.user.id).limit(1);
   if(error){const c=readCache();if(c&&netErr(error)){RID=c.RID;ROLE=c.ROLE;S=c.S;S.dlv=S.dlv||[];$('restName').textContent=S.rest||'Beta';screen('app');show('inv');showSync();return}screen('auth');am('Inloggad, men kunde inte hämta restaurangen: '+error.message);return}
