@@ -138,6 +138,16 @@ footer{background:#101917;color:var(--linne)}
 @media (max-width:640px){.links a:not(.btn){display:none}section{padding:64px 0}.offer{padding:28px}}
 .lang{font:inherit;font-size:14px;background:transparent;color:var(--linne);border:1px solid rgba(245,241,232,.4);border-radius:10px;padding:8px 10px;cursor:pointer}
 .lang option{color:#172321;background:#F5F1E8}
+.newpill{display:inline-block;margin-left:4px;padding:2px 7px;border-radius:999px;background:var(--mynta);color:var(--granskog);font-size:11px;font-weight:700;letter-spacing:.04em;vertical-align:1px}
+.sys-teaser{background:var(--linne);padding:72px 0}
+.sys-grid{display:flex;flex-wrap:wrap;gap:40px;align-items:center;background:#fff;border:1px solid var(--kant);border-radius:24px;padding:44px}
+.sys-text{flex:999 1 420px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.sys-text p{margin:0;font-size:18px;line-height:1.6;color:var(--text2)}
+.sys-kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px!important;font-weight:600;letter-spacing:.1em;color:#93641c!important;background:#fbf1df;border-radius:999px;padding:5px 12px}
+.sys-kicker i{width:8px;height:8px;border-radius:50%;background:#e0a84a}
+.sys-list{flex:1 1 260px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.sys-list li{padding:12px 16px;border-radius:12px;background:var(--linne);font-weight:500}
+.sys-list li::before{content:"✓";color:#2f6b46;font-weight:700;margin-right:10px}
 [dir=rtl] .row span:not(:first-child){text-align:left}
 [dir=rtl] ul{padding-left:0;padding-right:20px}
 [lang=ar] body,[lang=ar] h1,[lang=ar] h2,[lang=ar] h3,[lang=ar] .sg,[lang=ar] input,[lang=ar] textarea,[lang=ar] select,[lang=ar] button{font-family:'Noto Sans Arabic','Space Grotesk',Inter,sans-serif!important}
@@ -158,6 +168,7 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
 <a href="#sa-funkar-det">Så funkar det</a>
 <a href="#erbjudande">Erbjudanden</a>
 <a href="#om">Om oss</a>
+<a href="/restaurangsystem/">Restaurangsystem <span class="newpill">Ny</span></a>
 <a class="btn btn-mynta" href="/app/">Prova appen</a>
 </div>
 </nav>
@@ -237,6 +248,17 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
 </div>
 </section>
 
+<section id="restaurangsystem" class="sys-teaser">
+<div class="wrap sys-grid">
+<div class="sys-text">
+<p class="sys-kicker"><i></i>UNDER UTVECKLING</p>
+<h2>Marginal Restaurangsystem</h2>
+<p>Nästa steg: schema, stämpelklocka, bokningar, lager, food cost och lön i ett och samma system – byggt för svenska restauranger och svenska regler.</p>
+<a class="btn btn-dark" href="/restaurangsystem/">Läs mer och anmäl intresse</a>
+</div>
+<ul class="sys-list"><li>Schema med AI-förslag</li><li>Stämpelklocka på iPad</li><li>Bokningar och bordskarta</li><li>Lön med Skatteverkets tabeller</li><li>Lönespecar i personalappen</li></ul>
+</div>
+</section>
 <section id="om">
 <div class="wrap about">
 <div class="photo"><svg width="72" height="77" viewBox="0 0 60 64" aria-hidden="true"><path d="M16 24 L30 10 L44 24" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M10 40 L30 20 L50 40" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M4 56 L30 30 L56 56" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/></svg><p class="sg">Ingen kock ska behöva gissa vad en tallrik kostar.</p></div>
