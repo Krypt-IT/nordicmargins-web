@@ -836,7 +836,7 @@ async function photoTable(file,progress){
   try{const {data}=await w.recognize(cv);
     const hs=(data.words||[]).map(x=>x.bbox.y1-x.bbox.y0).sort((a,b)=>a-b),hm=hs[hs.length>>1]||20;
     const lines=(data.lines||[]).map(l=>{const cells=[];for(const x of (l.words||[])){const t=(x.text||'').trim();if(!t||x.confidence<15)continue;const it={x0:x.bbox.x0,x1:x.bbox.x1,s:t};const last=cells[cells.length-1];if(last&&it.x0-last.x1<hm*0.9){last.s+=' '+it.s;last.x1=it.x1}else cells.push(it)}return{cells}}).filter(l=>l.cells.length);
-    return linesToRows(lines)}
+    const rows=linesToRows(lines);rows.text=data.text||'';return rows}
   finally{w.terminate()}}
 function impRows(){const {rows,h,m}=IMP;return rows.slice(h+1).map(r=>({code:m.code!=null?String(r[m.code]??'').trim():'',name:m.name!=null?String(r[m.name]??'').trim():'',unit:m.unit!=null?unitOf(r[m.unit]):'st',price:m.price!=null?priceNum(r[m.price]):NaN,qty:m.qty!=null?priceNum(r[m.qty]):NaN})).filter(x=>x.name&&isFinite(x.price)&&x.price>0)}
 function matchItem(x){const c=x.code.replace(/\s/g,'');return S.items.find(i=>(c&&(i.code===c||i.art===c)))||S.items.find(i=>norm(i.n)===norm(x.name))}
@@ -863,9 +863,10 @@ async function impLoad(f,supHint){
   imsg('Läser filen …');
   const isPdf=/\.pdf$/i.test(f.name)||f.type==='application/pdf';
   try{const buf=isImg?null:await f.arrayBuffer();let rows,xsup='';
-    if(isImg){imsg('Läser följesedeln … det tar en liten stund första gången.');rows=await photoTable(f,p=>imsg(`Läser följesedeln … ${p} %`))}else if(isXml){const r=xmlTable(new TextDecoder('utf-8').decode(buf));rows=r.rows;xsup=r.sup}else if(isPdf){rows=await pdfTable(buf)}else{const wb=XLSX.read(buf,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
+    if(isImg){imsg('Läser följesedeln … det tar en liten stund första gången.');rows=await photoTable(f,p=>imsg(`Läser följesedeln … ${p} %`));var otext=rows.text}else if(isXml){const r=xmlTable(new TextDecoder('utf-8').decode(buf));rows=r.rows;xsup=r.sup}else if(isPdf){rows=await pdfTable(buf)}else{const wb=XLSX.read(buf,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
     rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));
     if(!rows.length){imsg('Filen verkar vara tom.');return}
+    if(isImg&&!xsup){const all=(otext||'')+' '+rows.slice(0,40).flat().join(' ');xsup=/menigo/i.test(all)?'Menigo':/servera/i.test(all)?'Martin & Servera':/svensk\s*cater/i.test(all)?'Svensk Cater':/sorunda/i.test(all)?'Sorunda':''}
     const h=findHeader(rows),head=rows[h].map(c=>String(c).trim());
     IMP={file:isImg?'Foto av följesedel':f.name,isPdf:isPdf||isImg,isImg,rows,h,head,m:guessCols(head),addNew:isImg,book:isPdf||isImg,sup:supHint?supHint:xsup?(/menigo/i.test(xsup)?'Menigo':/servera/i.test(xsup)?'Martin & Servera':xsup):/menigo/i.test(f.name)?'Menigo':/servera/i.test(f.name)?'Martin & Servera':''};
     imsg('');impRender()}catch(err){imsg(isImg?'Kunde inte läsa fotot. Ta en ny bild rakt ovanifrån, i bra ljus och med hela tabellen i bild.':isXml?'Kunde inte läsa XML-filen. Den behöver vara en e-faktura (Peppol eller Svefaktura).':isPdf?'Kunde inte läsa PDF:en. Den behöver vara elektronisk (text som går att markera), inte inskannad.':'Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.')}}
