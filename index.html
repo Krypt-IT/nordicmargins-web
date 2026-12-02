@@ -254,7 +254,7 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
 <p class="sys-kicker"><i></i>UNDER UTVECKLING</p>
 <h2>Marginal Restaurangsystem</h2>
 <p>Nästa steg: schema, stämpelklocka, bokningar, lager, food cost, lön och kassa i ett och samma system – byggt för svenska restauranger och svenska regler.</p>
-<a class="btn btn-dark" href="/restaurangsystem/">Läs mer och anmäl intresse</a>
+<a class="btn btn-dark" href="/restaurangsystem/">Läs mer och se priser</a>
 </div>
 <ul class="sys-list"><li>Smart schemaläggning</li><li>Stämpelklocka på iPad</li><li>Bokningar och bordskarta</li><li>Lön med Skatteverkets tabeller</li><li>Lönespecar i personalappen</li><li>Försäljningsanalys och rapporter</li><li>Kassa för bord och bar</li></ul>
 </div>
@@ -342,7 +342,7 @@ Prenumerera – gratis
 <div class="wrap contact-grid">
 <div class="contact-info">
 <h2>Hör av dig</h2>
-<p>Vill du boka en menyanalys, en utbildning eller veta mer om Marginal? Berätta lite om er, så hör jag av mig inom två arbetsdagar.</p>
+<p>Vill du boka en menyanalys eller en utbildning, har frågor om Marginal-appen eller vill du vara med när restaurangsystemet med kassa öppnar? Berätta lite om er, så hör jag av mig inom två arbetsdagar.</p>
 <p><a href="mailto:info@nordicmargins.se">info@nordicmargins.se</a></p>
 </div>
 <form id="kontaktform" novalidate>
@@ -354,14 +354,17 @@ Prenumerera – gratis
 <option value="Menyanalys">Menyanalys</option>
 <option value="Utbildning – workshop för vårt kök">Utbildning – workshop för vårt kök</option>
 <option value="Utbildning – gästlektion för skola">Utbildning – gästlektion för skola</option>
-<option value="Marginal – intresseanmälan">Marginal – intresseanmälan</option>
+<option value="Marginal-appen – lager och food cost">Marginal-appen – lager och food cost</option>
+<option value="Restaurangsystem – Bas">Restaurangsystem – Bas (personal och ekonomi)</option>
+<option value="Restaurangsystem – Komplett med kassa">Restaurangsystem – Komplett med kassa</option>
+<option value="Restaurangsystem – vill testa tidigt">Restaurangsystem – vill testa tidigt</option>
 <option value="Annat">Annat</option>
 </select></label>
 <label>Namn<input type="text" name="Namn" autocomplete="name" required></label>
 <label>Restaurang eller skola<input type="text" name="Restaurang eller skola" autocomplete="organization" required></label>
 <label>E-post<input type="email" name="email" autocomplete="email" required></label>
 <label>Telefon (valfritt)<input type="tel" name="Telefon" autocomplete="tel"></label>
-<label>Meddelande<textarea name="Meddelande" rows="4" placeholder="Berätta gärna kort om er – t.ex. antal rätter på menyn, hur många som ska gå utbildningen eller vilken klass det gäller."></textarea></label>
+<label>Meddelande<textarea name="Meddelande" rows="4" placeholder="Berätta gärna kort om er – t.ex. antal rätter på menyn, antal anställda, om ni har bordsservering eller bar, hur många som ska gå utbildningen eller vilken klass det gäller."></textarea></label>
 <p style="margin:0;font-size:13px;line-height:1.5;color:var(--text2)">Vi använder dina uppgifter för att svara dig. Läs mer i vår <a href="/integritet.html" style="color:var(--granskog)">integritetspolicy</a>.</p>
 <button class="btn btn-dark" type="submit">Skicka</button>
 <p id="formstatus" role="status" aria-live="polite" style="margin:0;font-size:15px;font-weight:600"></p>
@@ -383,6 +386,8 @@ Prenumerera – gratis
   var st=document.getElementById('formstatus'); var btn=f.querySelector('button[type=submit]');
   var sel=document.getElementById('amne'), subj=document.getElementById('amne-subject');
   function setSubj(){ subj.value='Ny förfrågan: '+sel.value+' – nordicmargins.se'; }
+  var pre=new URLSearchParams(location.search).get('amne');
+  if(pre && [].some.call(sel.options,function(o){return o.value===pre;})) sel.value=pre;
   sel.addEventListener('change',setSubj); setSubj();
   document.querySelectorAll('[data-amne]').forEach(function(a){ a.addEventListener('click',function(){ sel.value=a.getAttribute('data-amne'); setSubj(); }); });
   f.addEventListener('submit',function(e){
