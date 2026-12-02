@@ -223,7 +223,8 @@ nav button[aria-current=true] svg{color:#1f7a4d}
       <div class="sum" style="margin-top:10px"><span>Summa</span><b id="dlvTot">0 kr</b></div>
       <button class="btn" id="dlvBook" type="button" style="width:100%;margin-top:6px">Lägg in leveransen i lagret</button>
       <label class="btn ghost" for="dlvPhoto" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Fota följesedeln</span></label>
-      <input type="file" id="dlvPhoto" accept="image/*" capture="environment" hidden>
+      <p class="hint" style="margin:4px 0 0;font-size:12.5px;text-align:center">Fota eller välj bilder – flera sidor går bra</p>
+      <input type="file" id="dlvPhoto" accept="image/*" multiple hidden>
       <button class="link" id="dlvPdf" type="button">Har du följesedeln som PDF? Ladda upp den i stället</button>
     </div>
     <p class="msg" id="scanMsg" role="status"></p>
@@ -259,7 +260,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
     <h2 style="font-size:18px;margin-bottom:4px">Importera prislista</h2>
     <p class="hint" style="margin:0 0 12px">Ladda upp en prislista (Excel eller CSV), en följesedel (PDF eller foto) eller en e-faktura (XML) från din grossist, till exempel Menigo, Martin &amp; Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.</p>
     <label class="btn ghost" for="impFile" style="display:flex;align-items:center;justify-content:center;width:100%;cursor:pointer">Välj fil</label>
-    <input type="file" id="impFile" accept=".xlsx,.xls,.csv,text/csv,.pdf,application/pdf,.xml,text/xml,application/xml,image/*" hidden>
+    <input type="file" id="impFile" multiple accept=".xlsx,.xls,.csv,text/csv,.pdf,application/pdf,.xml,text/xml,application/xml,image/*" hidden>
     <div id="impStep" hidden></div>
     <p class="msg" id="impMsg" role="status"></p>
   </div>
@@ -441,7 +442,7 @@ const EN={
 'Sortera lagerplatser automatiskt':'Sort storage areas automatically','Allt ser rätt ut':'Everything looks right',
 'Ladda upp en prislista (Excel eller CSV), en följesedel (PDF eller foto) eller en e-faktura (XML) från din grossist, till exempel Menigo, Martin & Servera eller Svensk Cater. Priserna uppdateras och food cost räknas om.':'Upload a price list (Excel or CSV), a delivery note (PDF) or an e-invoice (XML) from your wholesaler, such as Menigo, Martin & Servera or Svensk Cater. Prices are updated and food cost is recalculated.',
 'Antal (valfritt)':'Quantity (optional)','Lägg in antalen i lagret som en leverans (räknas även in i månadens inköp)':"Add the quantities to stock as a delivery (also counted in this month's purchases)",
-'Har du följesedeln som PDF? Ladda upp den i stället':'Have the delivery note as a PDF? Upload it instead','Fota följesedeln':'Photograph the delivery note','Foto av följesedel':'Photo of delivery note','Läser följesedeln … det tar en liten stund första gången.':'Reading the delivery note … the first time takes a moment.','Kunde inte läsa fotot. Ta en ny bild rakt ovanifrån, i bra ljus och med hela tabellen i bild.':'Could not read the photo. Take a new one straight from above, in good light, with the whole table in view.','Kunde inte läsa PDF:en. Den behöver vara elektronisk (text som går att markera), inte inskannad.':'Could not read the PDF. It must be electronic (selectable text), not scanned.',
+'Har du följesedeln som PDF? Ladda upp den i stället':'Have the delivery note as a PDF? Upload it instead','Fota följesedeln':'Photograph the delivery note','Fota eller välj bilder – flera sidor går bra':'Take or choose photos – several pages are fine','Foto av följesedel':'Photo of delivery note','Läser följesedeln … det tar en liten stund första gången.':'Reading the delivery note … the first time takes a moment.','Kunde inte läsa fotot. Ta en ny bild rakt ovanifrån, i bra ljus och med hela tabellen i bild.':'Could not read the photo. Take a new one straight from above, in good light, with the whole table in view.','Kunde inte läsa PDF:en. Den behöver vara elektronisk (text som går att markera), inte inskannad.':'Could not read the PDF. It must be electronic (selectable text), not scanned.',
 /* PDF / CSV / delning */
 'Inventering':'Stock count','inventering':'stock-count','Antal':'Qty','Pris/enhet':'Price/unit','Värde (kr)':'Value (kr)','Summa':'Total','Totalt lagervärde':'Total stock value',
 'Inventerat av:':'Counted by:','Datum:':'Date:','Datum':'Date','Värden exkl. moms, beräknade på senaste inköpspris.':'Values excl. VAT, based on the latest purchase price.',
@@ -484,7 +485,7 @@ const PAT=[
 [/^(\d+) varor flyttade$/,m=>`${m[1]} items moved`],
 [/^Antal (.+)$/,m=>`Qty (${tr(m[1])})`],
 [/^offline – (\d+) ändringa?r? väntar$/,m=>`offline – ${m[1]} change${m[1]==='1'?'':'s'} waiting`],
-[/^Läser följesedeln … (\d+) %$/,m=>`Reading the delivery note … ${m[1]} %`],
+[/^Läser följesedeln … (?:sida (\d+) av (\d+) )?(\d+) %$/,m=>`Reading the delivery note … ${m[1]?`page ${m[1]} of ${m[2]} `:''}${m[3]} %`],
 [/^Leveransen är inlagd: (.+)$/,m=>`Delivery added: ${m[1]}`],
 [/^(.+) \+1 \(leverans\)$/,m=>`${m[1]} +1 (delivery)`],
 [/^kunde inte spara – (.+)$/,m=>`could not save – ${m[1]}`],
@@ -812,14 +813,12 @@ async function pdfTable(buf){
     for(const it of items){if(!cur||Math.abs(cur.y-it.y)>3){cur={y:it.y,cells:[]};lines.push(cur)}
       const last=cur.cells[cur.cells.length-1];if(last&&it.x0-last.x1<3){last.s+=' '+it.s;last.x1=it.x1}else cur.cells.push({...it})}}
   return linesToRows(lines)}
-function linesToRows(lines){
-  let hi=-1,hs=0;lines.forEach((l,i)=>{const sc=l.cells.filter(c=>Object.values(KEYS).some(ks=>score(c.s,ks)>0)).length;if(sc>hs){hs=sc;hi=i}});
-  if(hi<0||hs<2)return lines.map(l=>l.cells.map(c=>c.s));
-  const head=lines[hi].cells,cen=c=>(c.x0+c.x1)/2;
-  const rows=[head.map(c=>c.s)];
-  for(const l of lines.slice(hi+1)){if(!l.cells.some(c=>/\d/.test(c.s)))continue;if(/^(summa|totalt|att betala|moms)/i.test(l.cells[0].s))continue;
-    const r=head.map(()=>'');for(const c of l.cells){let bi=0,bd=1e9;head.forEach((h,i)=>{const d=Math.abs(cen(h)-cen(c));if(d<bd){bd=d;bi=i}});r[bi]=r[bi]?r[bi]+' '+c.s:c.s}rows.push(r)}
-  return rows}
+function findHead(lines){let hi=-1,hs=0;lines.forEach((l,i)=>{const sc=l.cells.filter(c=>Object.values(KEYS).some(ks=>score(c.s,ks)>0)).length;if(sc>hs){hs=sc;hi=i}});return hs>=2?hi:-1}
+function placeRows(head,lines){const cen=c=>(c.x0+c.x1)/2,out=[];
+  for(const l of lines){if(!l.cells.some(c=>/\d/.test(c.s)))continue;if(/^(summa|totalt|att betala|moms|sida|sid )/i.test(l.cells[0].s))continue;
+    const r=head.map(()=>'');for(const c of l.cells){let bi=0,bd=1e9;head.forEach((h,i)=>{const d=Math.abs(cen(h)-cen(c));if(d<bd){bd=d;bi=i}});r[bi]=r[bi]?r[bi]+' '+c.s:c.s}out.push(r)}
+  return out}
+function linesToRows(lines){const hi=findHead(lines);if(hi<0)return lines.map(l=>l.cells.map(c=>c.s));const head=lines[hi].cells;return[head.map(c=>c.s),...placeRows(head,lines.slice(hi+1))]}
 let TESS=null;
 function loadTess(){return TESS||(TESS=new Promise((ok,no)=>{if(window.Tesseract)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=()=>{TESS=null;no(new Error('ocr'))};document.head.appendChild(sc)}))}
 async function prepImg(file){
@@ -830,21 +829,33 @@ async function prepImg(file){
   for(let i=0,j=0;i<p.length;i+=4,j++){const v=p[i]*.299+p[i+1]*.587+p[i+2]*.114;g[j]=v;if(v<lo)lo=v;if(v>hi)hi=v}
   const r=Math.max(1,hi-lo);for(let i=0,j=0;i<p.length;i+=4,j++){const v=(g[j]-lo)*255/r;p[i]=p[i+1]=p[i+2]=v}
   cx.putImageData(d,0,0);return cv}
-async function photoTable(file,progress){
-  await loadTess();const cv=await prepImg(file);
+// Rubrikraden från senaste fotot sparas, så att sida 2, 3, 4 … utan rubriker hamnar i rätt kolumner.
+let LASTHEAD=null;try{LASTHEAD=JSON.parse(localStorage.getItem('marginal.ocrHead')||'null')}catch(e){}
+async function photoTable(files,progress){
+  await loadTess();files=[].concat(files);
   const w=await Tesseract.createWorker('swe',1,{logger:m=>{if(m.status==='recognizing text'&&progress)progress(Math.round(m.progress*100))}});
-  try{const {data}=await w.recognize(cv);
-    const hs=(data.words||[]).map(x=>x.bbox.y1-x.bbox.y0).sort((a,b)=>a-b),hm=hs[hs.length>>1]||20;
-    const lines=(data.lines||[]).map(l=>{const cells=[];for(const x of (l.words||[])){const t=(x.text||'').trim();if(!t||x.confidence<15)continue;const it={x0:x.bbox.x0,x1:x.bbox.x1,s:t};const last=cells[cells.length-1];if(last&&it.x0-last.x1<hm*0.9){last.s+=' '+it.s;last.x1=it.x1}else cells.push(it)}return{cells}}).filter(l=>l.cells.length);
-    const rows=linesToRows(lines);rows.text=data.text||'';return rows}
-  finally{w.terminate()}}
+  let head=null,text='';const data=[];
+  try{for(let n=0;n<files.length;n++){if(progress)progress(0,n+1,files.length);
+      const cv=await prepImg(files[n]),W=cv.width;const {data:d}=await w.recognize(cv);text+=' '+(d.text||'');
+      const hs=(d.words||[]).map(x=>x.bbox.y1-x.bbox.y0).sort((a,b)=>a-b),hm=hs[hs.length>>1]||20;
+      const lines=(d.lines||[]).map(l=>{const cells=[];for(const x of (l.words||[])){const t=(x.text||'').trim();if(!t||x.confidence<15)continue;const it={x0:x.bbox.x0/W,x1:x.bbox.x1/W,s:t};const last=cells[cells.length-1];if(last&&(it.x0-last.x1)*W<hm*0.9){last.s+=' '+it.s;last.x1=it.x1}else cells.push(it)}return{cells}}).filter(l=>l.cells.length);
+      const hi=findHead(lines);let pageHead,body=lines;
+      if(hi>=0){pageHead=lines[hi].cells.map(c=>({x0:c.x0,x1:c.x1,s:c.s}));body=lines.slice(hi+1);LASTHEAD=pageHead;try{localStorage.setItem('marginal.ocrHead',JSON.stringify(pageHead))}catch(e){}}
+      else pageHead=head||LASTHEAD;
+      if(!pageHead){data.push(...lines.map(l=>l.cells.map(c=>c.s)));continue}
+      if(!head)head=pageHead;
+      // Placera sidans rader i kolumnerna från första rubriken
+      const own=placeRows(pageHead,body);
+      if(pageHead===head)data.push(...own);else{const map=pageHead.map(ph=>{let bi=0,bd=1e9;head.forEach((h,i)=>{const dd=Math.abs((h.x0+h.x1)/2-(ph.x0+ph.x1)/2);if(dd<bd){bd=dd;bi=i}});return bi});data.push(...own.map(r=>{const o=head.map(()=>'');r.forEach((v,i)=>{if(v)o[map[i]]=o[map[i]]?o[map[i]]+' '+v:v});return o}))}}}
+  finally{w.terminate()}
+  const rows=head?[head.map(c=>c.s),...data]:data;rows.text=text;return rows}
 function impRows(){const {rows,h,m}=IMP;return rows.slice(h+1).map(r=>({code:m.code!=null?String(r[m.code]??'').trim():'',name:m.name!=null?String(r[m.name]??'').trim():'',unit:m.unit!=null?unitOf(r[m.unit]):'st',price:m.price!=null?priceNum(r[m.price]):NaN,qty:m.qty!=null?priceNum(r[m.qty]):NaN})).filter(x=>x.name&&isFinite(x.price)&&x.price>0)}
 function matchItem(x){const c=x.code.replace(/\s/g,'');return S.items.find(i=>(c&&(i.code===c||i.art===c)))||S.items.find(i=>norm(i.n)===norm(x.name))}
 function impRender(){const {head,m}=IMP;const opt=f=>`<select class="f" data-col="${f}"><option value="">– Ingen –</option>${head.map((h,i)=>`<option value="${i}"${m[f]===i?' selected':''}>${esc(h||'Kolumn '+(i+1))}</option>`).join('')}</select>`;
   const list=impRows(),hits=list.map(x=>({x,i:matchItem(x)})),match=hits.filter(h=>h.i),fresh=hits.filter(h=>!h.i);
   const up=match.filter(h=>Math.abs(unitPriceFor(h)-h.i.p)>0.005);
   $('impStep').hidden=false;
-  $('impStep').innerHTML=`<p class="hint" style="margin:12px 0 0"><b>${esc(IMP.file)}</b> · ${list.length} rader med pris</p>
+  $('impStep').innerHTML=`<p class="hint" style="margin:12px 0 0"><b>${esc(IMP.file)}</b> · ${list.length} rader med pris</p>${!list.length?`<p class="hint" style="margin:6px 0 0;color:#8a3b12">Hittade inga rader med pris. Välj rätt kolumner nedan, eller fota om sidan rakt ovanifrån. Fotar du sida 2 och framåt – ta med sida 1 samtidigt eller fota den först, så känner appen igen kolumnerna.</p>`:''}
   <div class="imap"><label>Artikelnummer / EAN</label>${opt('code')}<label>Namn</label>${opt('name')}<label>Enhet</label>${opt('unit')}<label>Pris (kr)</label>${opt('price')}<label>Antal (valfritt)</label>${opt('qty')}</div>
   <label for="impSup">Leverantör</label><input class="f" id="impSup" value="${esc(IMP.sup||'')}" placeholder="T.ex. Menigo">
   <div class="sum" style="margin-top:10px"><span>Varor som finns i appen</span><b>${match.length}</b></div>
@@ -856,19 +867,20 @@ function impRender(){const {head,m}=IMP;const opt=f=>`<select class="f" data-col
   <div class="grid2"><button class="btn" id="impGo" type="button">Uppdatera priser</button><button class="btn ghost" id="impCancel" type="button">Avbryt</button></div>`;
 }
 function unitPriceFor(h){const i=h.i,x=h.x;return i&&i.ps>1&&x.unit==='förp'?Math.round(x.price/i.ps*10000)/10000:x.price}
-$('impFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)impLoad(f)});
+$('impFile').addEventListener('change',e=>{const fs=[...(e.target.files||[])];e.target.value='';if(!fs.length)return;const imgs=fs.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));impLoad(imgs.length>1?imgs:fs[0])});
 async function impLoad(f,supHint){
+  const many=Array.isArray(f)?f:null;if(many)f=many[0];
   const isXml=/\.xml$/i.test(f.name)||/xml/.test(f.type),isImg=/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name);
   if(!window.XLSX&&!isImg&&!/\.(pdf|xml)$/i.test(f.name)){imsg('Importverktyget har inte laddats än. Försök igen om en stund.');return}
   imsg('Läser filen …');
   const isPdf=/\.pdf$/i.test(f.name)||f.type==='application/pdf';
   try{const buf=isImg?null:await f.arrayBuffer();let rows,xsup='';
-    if(isImg){imsg('Läser följesedeln … det tar en liten stund första gången.');rows=await photoTable(f,p=>imsg(`Läser följesedeln … ${p} %`));var otext=rows.text}else if(isXml){const r=xmlTable(new TextDecoder('utf-8').decode(buf));rows=r.rows;xsup=r.sup}else if(isPdf){rows=await pdfTable(buf)}else{const wb=XLSX.read(buf,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
+    if(isImg){imsg('Läser följesedeln … det tar en liten stund första gången.');let pg='';const say=(p,a,b)=>{if(a)pg=b>1?`sida ${a} av ${b} `:'';const t=`Läser följesedeln … ${pg}${p} %`;imsg(t);try{sm(t)}catch(e){}};say(0);rows=await photoTable(many||f,say);var otext=rows.text}else if(isXml){const r=xmlTable(new TextDecoder('utf-8').decode(buf));rows=r.rows;xsup=r.sup}else if(isPdf){rows=await pdfTable(buf)}else{const wb=XLSX.read(buf,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
     rows=rows.filter(r=>r.some(c=>String(c).trim()!==''));
     if(!rows.length){imsg('Filen verkar vara tom.');return}
     if(isImg&&!xsup){const all=(otext||'')+' '+rows.slice(0,40).flat().join(' ');xsup=/menigo/i.test(all)?'Menigo':/servera/i.test(all)?'Martin & Servera':/svensk\s*cater/i.test(all)?'Svensk Cater':/sorunda/i.test(all)?'Sorunda':''}
     const h=findHeader(rows),head=rows[h].map(c=>String(c).trim());
-    IMP={file:isImg?'Foto av följesedel':f.name,isPdf:isPdf||isImg,isImg,rows,h,head,m:guessCols(head),addNew:isImg,book:isPdf||isImg,sup:supHint?supHint:xsup?(/menigo/i.test(xsup)?'Menigo':/servera/i.test(xsup)?'Martin & Servera':xsup):/menigo/i.test(f.name)?'Menigo':/servera/i.test(f.name)?'Martin & Servera':''};
+    IMP={file:isImg?(many?`Foto av följesedel (${many.length} sidor)`:'Foto av följesedel'):f.name,isPdf:isPdf||isImg,isImg,rows,h,head,m:guessCols(head),addNew:isImg,book:isPdf||isImg,sup:supHint?supHint:xsup?(/menigo/i.test(xsup)?'Menigo':/servera/i.test(xsup)?'Martin & Servera':xsup):/menigo/i.test(f.name)?'Menigo':/servera/i.test(f.name)?'Martin & Servera':''};
     imsg('');impRender()}catch(err){imsg(isImg?'Kunde inte läsa fotot. Ta en ny bild rakt ovanifrån, i bra ljus och med hela tabellen i bild.':isXml?'Kunde inte läsa XML-filen. Den behöver vara en e-faktura (Peppol eller Svefaktura).':isPdf?'Kunde inte läsa PDF:en. Den behöver vara elektronisk (text som går att markera), inte inskannad.':'Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.')}}
 $('impStep').addEventListener('change',e=>{const t=e.target;if(!IMP)return;
   if(t.dataset.col){IMP.m[t.dataset.col]=t.value===''?undefined:+t.value;impRender()}
@@ -883,7 +895,7 @@ $('impStep').addEventListener('click',e=>{if(!IMP)return;
   if(book&&dl.length){tot=Math.round(tot*100)/100;const row={id:uid(),restaurant_id:RID,received_at:new Date().toISOString(),received_by:ME,supplier:sup||null,total:tot,lines:dl};S.dlv=S.dlv||[];S.dlv.unshift(row);queue({t:'deliveries',a:'ins',row});S.buy=Math.round((S.buy+tot)*100)/100;saveRep()}
   S.items.sort((a,b)=>a.n.localeCompare(b.n,'sv'));IMP=null;$('impStep').hidden=true;$('impStep').innerHTML='';render();
   imsg(`Klart: ${upd} priser uppdaterade${add?`, ${add} nya varor tillagda`:''}.`+(book&&dl.length?` Leverans på ${kr(tot)} inlagd i lagret.`:''))});
-$('dlvPhoto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const sup=($('dlvSup').value||'').trim();$('dlvCancel').click();show('items');setTimeout(()=>$('impBox').scrollIntoView({block:'start'}),300);impLoad(f,sup)});
+$('dlvPhoto').addEventListener('change',e=>{const fs=[...(e.target.files||[])];e.target.value='';if(!fs.length)return;const f=fs.length>1?fs:fs[0];const sup=($('dlvSup').value||'').trim();$('dlvCancel').click();show('items');setTimeout(()=>$('impBox').scrollIntoView({block:'start'}),300);impLoad(f,sup)});
 $('dlvPdf').addEventListener('click',()=>{$('dlvCancel').click();show('items');$('impFile').click();setTimeout(()=>$('impBox').scrollIntoView({block:'start'}),300)});
 
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const p=pn($('nPrice').value);if(isNaN(p))return;
