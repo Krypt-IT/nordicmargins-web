@@ -147,7 +147,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   <div class="authcard">
     <svg viewBox="0 0 60 64" fill="none" stroke="#172321" stroke-width="6" stroke-linecap="square" width="44" height="47"><path d="M16 24 L30 10 L44 24"/><path d="M10 40 L30 20 L50 40"/><path d="M4 56 L30 30 L56 56"/></svg>
     <h1>Marginal</h1>
-    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.8</span></p>
+    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.17</span></p>
     <div class="seg" role="tablist"><button type="button" id="mLogin" aria-pressed="true">Logga in</button><button type="button" id="mSignup" aria-pressed="false">Skapa konto</button></div>
     <form id="authForm">
       <label for="aEmail">E-post</label><input class="f" id="aEmail" type="email" autocomplete="email" required>
@@ -264,6 +264,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
     <input type="file" id="impFile" multiple accept=".xlsx,.xls,.csv,text/csv,.pdf,application/pdf,.xml,text/xml,application/xml,image/*" hidden>
     <div id="impStep" hidden></div>
     <p class="msg" id="impMsg" role="status"></p>
+    <p class="hint" style="margin:6px 0 0;font-size:11px;opacity:.55;text-align:right">Version 5.17</p>
   </div>
 </section>
 
@@ -655,7 +656,9 @@ setTimeout(()=>{if(!$('splash').hidden)screen('auth')},8000);
 (async()=>{let data={};try{({data}=await sb.auth.getSession())}catch(e){}
   if(data&&data.session&&!location.hash.includes('type=recovery'))afterLogin(data.session);
   else{const c=!navigator.onLine&&readCache();if(c&&c.S){RID=c.RID;ROLE=c.ROLE;ME=c.ME||'';S=c.S;S.dlv=S.dlv||[];$('who').textContent=ME;$('restName').textContent=S.rest||'Beta';screen('app');show('inv');showSync()}else screen('auth')}})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/app/sw.js',{scope:'/app/'}).then(r=>{const up=()=>r.update().catch(()=>{});up();document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()})}).catch(()=>{});
+  // Ny version installerad → ladda om när inget pågår, så att alla får senaste appen
+  let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(!IMP&&!DLV)location.reload()})}
 
 /* ---------- vyer ---------- */
 const toOrder=()=>S.items.filter(i=>i.min!=null&&i.c<i.min).map(i=>{const need=i.min-i.c;return{i,need,packs:i.ps>1?Math.ceil(need/i.ps-1e-9):null}});
