@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Marginal</title>
 <link rel="manifest" href="/app/manifest.json">
 <meta name="theme-color" content="#172321">
@@ -61,6 +61,7 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--soft);
 details table{width:100%;border-collapse:collapse;margin-top:6px}
 details td{padding:4px 0;border-top:1px solid var(--line)}details td+td{text-align:right;white-space:nowrap}
 label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}button,a,label,input,select,textarea,.row{touch-action:manipulation}
 .f{width:100%;height:44px;font:16px Inter,sans-serif;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .btn{height:48px;border:0;border-radius:12px;background:var(--g);color:#F5F1E8;font:600 16px Inter,sans-serif;padding:0 18px;cursor:pointer}
@@ -123,7 +124,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
 .box .install{margin:0 0 12px;padding:0 0 12px;border-top:0;border-bottom:1px solid var(--line)}
 .imap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 10px;align-items:center;margin:10px 0}
 .imap label{margin:0}.imap .f{height:40px}
-.ied input.f{padding:6px 8px;font-size:14px;min-height:0;width:100%}.ied td.r input.f{width:72px;text-align:right}.ied small{display:block;margin-top:2px;font-size:11px}.ied input[type=checkbox]{width:18px;height:18px}
+.ied input.f{padding:6px 8px;font-size:16px;min-height:0;width:100%}.ied td.r input.f{width:72px;text-align:right}.ied small{display:block;margin-top:2px;font-size:11px}.ied input[type=checkbox]{width:18px;height:18px}
 .iprev{font-size:13px;width:100%;border-collapse:collapse;margin:8px 0}.iprev td,.iprev th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}.iprev td.r,.iprev th.r{text-align:right;white-space:nowrap}
 .up{color:var(--bad)}.down{color:var(--ok)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin:18px 0 16px}
@@ -147,7 +148,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   <div class="authcard">
     <svg viewBox="0 0 60 64" fill="none" stroke="#172321" stroke-width="6" stroke-linecap="square" width="44" height="47"><path d="M16 24 L30 10 L44 24"/><path d="M10 40 L30 20 L50 40"/><path d="M4 56 L30 30 L56 56"/></svg>
     <h1>Marginal</h1>
-    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.17</span></p>
+    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.18</span></p>
     <div class="seg" role="tablist"><button type="button" id="mLogin" aria-pressed="true">Logga in</button><button type="button" id="mSignup" aria-pressed="false">Skapa konto</button></div>
     <form id="authForm">
       <label for="aEmail">E-post</label><input class="f" id="aEmail" type="email" autocomplete="email" required>
@@ -264,7 +265,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
     <input type="file" id="impFile" multiple accept=".xlsx,.xls,.csv,text/csv,.pdf,application/pdf,.xml,text/xml,application/xml,image/*" hidden>
     <div id="impStep" hidden></div>
     <p class="msg" id="impMsg" role="status"></p>
-    <p class="hint" style="margin:6px 0 0;font-size:11px;opacity:.55;text-align:right">Version 5.17</p>
+    <p class="hint" style="margin:6px 0 0;font-size:11px;opacity:.55;text-align:right">Version 5.18</p>
   </div>
 </section>
 
