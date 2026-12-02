@@ -389,6 +389,7 @@ Prenumerera – gratis
   var pre=new URLSearchParams(location.search).get('amne');
   if(pre && [].some.call(sel.options,function(o){return o.value===pre;})) sel.value=pre;
   sel.addEventListener('change',setSubj); setSubj();
+  if(location.hash==='#kontakt'){ var go=function(){ document.getElementById('kontakt').scrollIntoView(); }; addEventListener('load',function(){ go(); setTimeout(go,600); }); }
   document.querySelectorAll('[data-amne]').forEach(function(a){ a.addEventListener('click',function(){ sel.value=a.getAttribute('data-amne'); setSubj(); }); });
   f.addEventListener('submit',function(e){
     e.preventDefault();
