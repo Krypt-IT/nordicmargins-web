@@ -830,8 +830,8 @@ async function prepImg(file){
   const r=Math.max(1,hi-lo);for(let i=0,j=0;i<p.length;i+=4,j++){const v=(g[j]-lo)*255/r;p[i]=p[i+1]=p[i+2]=v}
   cx.putImageData(d,0,0);return cv}
 // Radläsare för grossisternas följesedlar (t.ex. Menigo): "FV 301878 Sallat mache 301878 10 10 ST 22,68"
-const WN='\\d+(?:[.,]\\d+)?',WP='\\d{1,3}(?:[ .]\\d{3})*[.,]\\d{2}',WU='(ST|KG(?:\\/?[DO0])?|FRP|FP|LTR|LIT|L|FL|KRT|PKT|PAR|BRK)';
-const WRE=new RegExp(`\\b(\\d{5,7})\\s+(.+?)\\s+(\\S+)\\s+(${WN})\\s+(${WN})\\s+${WU}\\b(?:\\s+(${WP}))?`,'i');
+const WN='\\d+(?:[.,]\\d+)?',WP='\\d{1,3}(?:[ .]\\d{3})*[.,]\\d{2}',WU='(ST|KG\\S{0,3}|FRP|FR|FP|LTR|LIT|L|FL|KRT|PKT|PAR|BRK)',WJ='(?:\\s+[—–\\-|_.,»«]+)?';
+const WRE=new RegExp(`\\b(\\d{5,7})\\s+(.+?)\\s+(\\S+)\\s+(${WN})\\s+(${WN})${WJ}\\s+${WU}(?=\\s|$)(?:${WJ}\\s+(${WP}))?`,'i');
 function parseWholesale(lines){const out=[];
   for(let i=0;i<lines.length;i++){const m=lines[i].replace(/[|]/g,' ').replace(/\s+/g,' ').match(WRE);if(!m)continue;
     const qty=priceNum(m[5]);let price=m[7]?priceNum(m[7]):NaN;
@@ -839,7 +839,7 @@ function parseWholesale(lines){const out=[];
       price=c.find(a=>c.some(b=>b!==a&&qty>0&&Math.abs(a*qty-b)/b<0.03))||c[0]}
     const name=m[2].replace(/\s+[^\w\såäöÅÄÖé%]+$/,'').trim();
     if(name.length<2||!(price>0))continue;
-    out.push([m[1],name,m[6].toUpperCase().replace(/^KG.*/,'kg'),qty||'',price])}
+    out.push([m[1],name,/^KG/i.test(m[6])?'kg':/^FR/i.test(m[6])?'FRP':m[6].toUpperCase(),qty||'',price])}
   return out}
 // Rubrikraden från senaste fotot sparas, så att sida 2, 3, 4 … utan rubriker hamnar i rätt kolumner.
 let LASTHEAD=null;try{LASTHEAD=JSON.parse(localStorage.getItem('marginal.ocrHead')||'null')}catch(e){}
@@ -862,7 +862,8 @@ async function photoTable(files,progress){
       if(pageHead===head)data.push(...own);else{const map=pageHead.map(ph=>{let bi=0,bd=1e9;head.forEach((h,i)=>{const dd=Math.abs((h.x0+h.x1)/2-(ph.x0+ph.x1)/2);if(dd<bd){bd=dd;bi=i}});return bi});data.push(...own.map(r=>{const o=head.map(()=>'');r.forEach((v,i)=>{if(v)o[map[i]]=o[map[i]]?o[map[i]]+' '+v:v});return o}))}}}
   finally{w.terminate()}
   const geo=head?data.length:0;
-  const rows=wrows.length>=2&&wrows.length>=geo*0.6?[['Artikelnummer','Benämning','Enhet','Antal','À-pris'],...wrows]:head?[head.map(c=>c.s),...data]:data;rows.text=text;return rows}
+  const rows=wrows.length>=3||(wrows.length>=2&&wrows.length>=geo*0.6)?[['Artikelnummer','Benämning','Enhet','Antal','À-pris'],...wrows]:head?[head.map(c=>c.s),...data]:data;rows.text=text;return rows}
+window.MARGINAL_DEBUG={rows:()=>IMP?impRows():null};
 function impRows(){const {rows,h,m}=IMP;return rows.slice(h+1).map(r=>({code:m.code!=null?String(r[m.code]??'').trim():'',name:m.name!=null?String(r[m.name]??'').trim():'',unit:m.unit!=null?unitOf(r[m.unit]):'st',price:m.price!=null?priceNum(r[m.price]):NaN,qty:m.qty!=null?priceNum(r[m.qty]):NaN})).filter(x=>x.name&&isFinite(x.price)&&x.price>0)}
 function matchItem(x){const c=x.code.replace(/\s/g,'');return S.items.find(i=>(c&&(i.code===c||i.art===c)))||S.items.find(i=>norm(i.n)===norm(x.name))}
 function impRender(){const {head,m}=IMP;const opt=f=>`<select class="f" data-col="${f}"><option value="">– Ingen –</option>${head.map((h,i)=>`<option value="${i}"${m[f]===i?' selected':''}>${esc(h||'Kolumn '+(i+1))}</option>`).join('')}</select>`;
