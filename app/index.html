@@ -123,6 +123,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
 .box .install{margin:0 0 12px;padding:0 0 12px;border-top:0;border-bottom:1px solid var(--line)}
 .imap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 10px;align-items:center;margin:10px 0}
 .imap label{margin:0}.imap .f{height:40px}
+.ied input.f{padding:6px 8px;font-size:14px;min-height:0;width:100%}.ied td.r input.f{width:72px;text-align:right}.ied small{display:block;margin-top:2px;font-size:11px}.ied input[type=checkbox]{width:18px;height:18px}
 .iprev{font-size:13px;width:100%;border-collapse:collapse;margin:8px 0}.iprev td,.iprev th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}.iprev td.r,.iprev th.r{text-align:right;white-space:nowrap}
 .up{color:var(--bad)}.down{color:var(--ok)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin:18px 0 16px}
@@ -823,7 +824,7 @@ let TESS=null;
 function loadTess(){return TESS||(TESS=new Promise((ok,no)=>{if(window.Tesseract)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=()=>{TESS=null;no(new Error('ocr'))};document.head.appendChild(sc)}))}
 async function prepImg(file){
   let img;try{img=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}
-  const W=img.width,H=img.height,k=Math.min(1.5,3000/Math.max(W,H)),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);
+  const W=img.width,H=img.height,k=Math.min(1.5,2400/Math.max(W,H)),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);
   const cx=cv.getContext('2d');cx.drawImage(img,0,0,cv.width,cv.height);
   const d=cx.getImageData(0,0,cv.width,cv.height),p=d.data;let lo=255,hi=0;const g=new Uint8ClampedArray(p.length/4);
   for(let i=0,j=0;i<p.length;i+=4,j++){const v=p[i]*.299+p[i+1]*.587+p[i+2]*.114;g[j]=v;if(v<lo)lo=v;if(v>hi)hi=v}
@@ -843,7 +844,7 @@ function parseWholesale(lines){const out=[];
       const pair=c.find(a=>c.some(b=>b!==a&&qty>0&&Math.abs(a*qty-b)/b<0.03));
       price=pair||(c.length&&qty>0?Math.round(c[0]/qty*100)/100:NaN)}
     name=cleanName(name);
-    if(name.length<2||!(price>0))continue;
+    if((name.match(/[a-zåäöé]/gi)||[]).length<3||!(price>0)||!(qty>0&&qty<1000))continue;
     out.push([code,name,/^KG/i.test(unit)?'kg':/^FR/i.test(unit)?'FRP':unit.toUpperCase(),qty||'',price])}
   return out}
 // Rubrikraden från senaste fotot sparas, så att sida 2, 3, 4 … utan rubriker hamnar i rätt kolumner.
@@ -869,7 +870,8 @@ async function photoTable(files,progress){
   const geo=head?data.length:0;
   const rows=wrows.length>=3||(wrows.length>=2&&wrows.length>=geo*0.6)?[['Artikelnummer','Benämning','Enhet','Antal','À-pris'],...wrows]:head?[head.map(c=>c.s),...data]:data;rows.text=text;return rows}
 window.MARGINAL_DEBUG={rows:()=>IMP?impRows():null};
-function impRows(){const {rows,h,m}=IMP;return rows.slice(h+1).map(r=>({code:m.code!=null?String(r[m.code]??'').trim():'',name:m.name!=null?String(r[m.name]??'').trim():'',unit:m.unit!=null?unitOf(r[m.unit]):'st',price:m.price!=null?priceNum(r[m.price]):NaN,qty:m.qty!=null?priceNum(r[m.qty]):NaN})).filter(x=>x.name&&isFinite(x.price)&&x.price>0)}
+function impList(){const {rows,h,m}=IMP;return rows.slice(h+1).map(r=>({code:m.code!=null?String(r[m.code]??'').trim():'',name:m.name!=null?String(r[m.name]??'').trim():'',unit:m.unit!=null?unitOf(r[m.unit]):'st',price:m.price!=null?priceNum(r[m.price]):NaN,qty:m.qty!=null?priceNum(r[m.qty]):NaN})).filter(x=>x.name&&isFinite(x.price)&&x.price>0).map((x,i)=>IMP.ed&&IMP.ed[i]?{...x,...IMP.ed[i]}:x)}
+function impRows(){return impList().filter(x=>!x.skip)}
 function matchItem(x){const c=x.code.replace(/\s/g,'');return S.items.find(i=>(c&&(i.code===c||i.art===c)))||S.items.find(i=>norm(i.n)===norm(x.name))}
 function impRender(){const {head,m}=IMP;const opt=f=>`<select class="f" data-col="${f}"><option value="">– Ingen –</option>${head.map((h,i)=>`<option value="${i}"${m[f]===i?' selected':''}>${esc(h||'Kolumn '+(i+1))}</option>`).join('')}</select>`;
   const list=impRows(),hits=list.map(x=>({x,i:matchItem(x)})),match=hits.filter(h=>h.i),fresh=hits.filter(h=>!h.i);
@@ -882,6 +884,8 @@ function impRender(){const {head,m}=IMP;const opt=f=>`<select class="f" data-col
   <div class="sum"><span>Varav med nytt pris</span><b>${up.length}</b></div>
   <div class="sum"><span>Nya varor i filen</span><b>${fresh.length}</b></div>
   ${up.length?`<table class="iprev"><tr><th>Vara</th><th class="r">Nu</th><th class="r">Nytt</th><th class="r">Ändring</th></tr>${up.slice(0,8).map(h=>{const o=h.i.p,n=unitPriceFor(h),d=o?(n-o)/o*100:0;return`<tr><td>${esc(h.i.n)}</td><td class="r">${kr(o,2)}</td><td class="r">${kr(n,2)}</td><td class="r ${d>0?'up':'down'}">${d>0?'+':''}${pc(d)} %</td></tr>`}).join('')}</table>${up.length>8?`<p class="hint" style="font-size:12px;margin:0">… och ${up.length-8} till</p>`:''}`:''}
+  ${IMP.isImg?`<p class="hint" style="margin:12px 0 4px;font-size:13px"><b>Kontrollera raderna.</b> Fotot kan läsas fel – rätta antal och pris direkt i listan, eller bocka ur en rad.</p>
+  <table class="iprev ied"><tr><th></th><th>Vara</th><th class="r">Antal</th><th class="r">À-pris</th></tr>${impList().map((x,i)=>`<tr${x.skip?' style="opacity:.45"':''}><td><input type="checkbox" data-ed="${i}" data-k="skip"${x.skip?'':' checked'}></td><td><input class="f" data-ed="${i}" data-k="name" value="${esc(x.name)}"><small class="hint">${esc(x.unit)}${x.code?' · '+esc(x.code):''}</small></td><td class="r"><input class="f" inputmode="decimal" data-ed="${i}" data-k="qty" value="${isFinite(x.qty)?String(x.qty).replace('.',','):''}"></td><td class="r"><input class="f" inputmode="decimal" data-ed="${i}" data-k="price" value="${String(x.price).replace('.',',')}"></td></tr>`).join('')}</table>`:''}
   <label class="chk" style="margin:12px 0"><input type="checkbox" id="impNew"${IMP.addNew?' checked':''}> <span>Lägg även till de ${fresh.length} nya varorna (antal 0)</span></label>${fresh.length?`<p class="hint" style="margin:-4px 0 12px;font-size:13px">Lagerplats väljs automatiskt: ${LOCS.map(L=>[L,fresh.filter(h=>guessLoc(h.x.name)===L).length]).filter(a=>a[1]).map(a=>`${a[1]} ${a[0].toLowerCase()}`).join(', ')}</p>`:''}
   ${m.qty!=null?`<label class="chk" style="margin:0 0 12px"><input type="checkbox" id="impBook"${IMP.book?' checked':''}> <span>Lägg in antalen i lagret som en leverans (räknas även in i månadens inköp)</span></label>`:''}
   <div class="grid2"><button class="btn" id="impGo" type="button">Uppdatera priser</button><button class="btn ghost" id="impCancel" type="button">Avbryt</button></div>`;
@@ -903,7 +907,8 @@ async function impLoad(f,supHint){
     IMP={file:isImg?(many?`Foto av följesedel (${many.length} sidor)`:'Foto av följesedel'):f.name,isPdf:isPdf||isImg,isImg,rows,h,head,m:guessCols(head),addNew:isImg,book:isPdf||isImg,sup:supHint?supHint:xsup?(/menigo/i.test(xsup)?'Menigo':/servera/i.test(xsup)?'Martin & Servera':xsup):/menigo/i.test(f.name)?'Menigo':/servera/i.test(f.name)?'Martin & Servera':''};
     imsg('');impRender()}catch(err){imsg(isImg?'Kunde inte läsa fotot. Ta en ny bild rakt ovanifrån, i bra ljus och med hela tabellen i bild.'+(err&&err.message?' (Fel: '+String(err.message).slice(0,80)+')':''):isXml?'Kunde inte läsa XML-filen. Den behöver vara en e-faktura (Peppol eller Svefaktura).':isPdf?'Kunde inte läsa PDF:en. Den behöver vara elektronisk (text som går att markera), inte inskannad.':'Kunde inte läsa filen. Spara den som .xlsx eller .csv och försök igen.')}}
 $('impStep').addEventListener('change',e=>{const t=e.target;if(!IMP)return;
-  if(t.dataset.col){IMP.m[t.dataset.col]=t.value===''?undefined:+t.value;impRender()}
+  if(t.dataset.col){IMP.m[t.dataset.col]=t.value===''?undefined:+t.value;IMP.ed=null;impRender()}
+  if(t.dataset.ed!=null){const i=+t.dataset.ed,k=t.dataset.k;IMP.ed=IMP.ed||{};IMP.ed[i]=IMP.ed[i]||{};IMP.ed[i][k]=k==='skip'?!t.checked:k==='name'?t.value.trim():priceNum(t.value);impRender()}
   if(t.id==='impNew')IMP.addNew=t.checked;if(t.id==='impBook')IMP.book=t.checked;if(t.id==='impSup')IMP.sup=t.value});
 $('impStep').addEventListener('click',e=>{if(!IMP)return;
   if(e.target.id==='impCancel'){IMP=null;$('impStep').hidden=true;$('impStep').innerHTML='';return}
