@@ -148,7 +148,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   <div class="authcard">
     <svg viewBox="0 0 60 64" fill="none" stroke="#172321" stroke-width="6" stroke-linecap="square" width="44" height="47"><path d="M16 24 L30 10 L44 24"/><path d="M10 40 L30 20 L50 40"/><path d="M4 56 L30 30 L56 56"/></svg>
     <h1>Marginal</h1>
-    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.18</span></p>
+    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.19</span></p>
     <div class="seg" role="tablist"><button type="button" id="mLogin" aria-pressed="true">Logga in</button><button type="button" id="mSignup" aria-pressed="false">Skapa konto</button></div>
     <form id="authForm">
       <label for="aEmail">E-post</label><input class="f" id="aEmail" type="email" autocomplete="email" required>
@@ -265,7 +265,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
     <input type="file" id="impFile" multiple accept=".xlsx,.xls,.csv,text/csv,.pdf,application/pdf,.xml,text/xml,application/xml,image/*" hidden>
     <div id="impStep" hidden></div>
     <p class="msg" id="impMsg" role="status"></p>
-    <p class="hint" style="margin:6px 0 0;font-size:11px;opacity:.55;text-align:right">Version 5.18</p>
+    <p class="hint" style="margin:6px 0 0;font-size:11px;opacity:.55;text-align:right">Version 5.19</p>
   </div>
 </section>
 
@@ -589,15 +589,17 @@ window.addEventListener('online',()=>{showSync();flush()});window.addEventListen
 const timers={};
 function later(key,fn){clearTimeout(timers[key]);syncMsg('sparar …');timers[key]=setTimeout(async()=>{try{const r=await fn();if(r&&r.error)throw r.error;syncMsg('sparat')}catch(e){syncMsg('kunde inte spara – kontrollera internet')}},600)}
 const itemRow=i=>({id:i.id,restaurant_id:RID,code:i.code||null,name:i.n,unit:i.u,price:i.p,location:i.l,count:i.c,pack_name:i.pk||null,art_no:i.art||null,pack_size:i.ps||null,supplier:i.sup||null,min_level:i.min||null,updated_at:new Date().toISOString()});
+const sameItem=n=>S.items.find(x=>norm(x.n)===norm(n));
 const saveItem=i=>queue({k:'i'+i.id,t:'items',a:'up',row:itemRow(i)});
 const saveDish=d=>queue({k:'d'+d.id,t:'dishes',a:'up',row:{id:d.id,restaurant_id:RID,name:d.n,price:d.price,sold:d.sold,ingredients:d.ing}});
 const saveRep=()=>queue({k:'rep'+MONTH,t:'reports',a:'up',row:{restaurant_id:RID,month:MONTH,opening_stock:S.ib,purchases:S.buy}});
+function dedupeItems(list){const seen=new Set();return list.filter(i=>{const k=i.art?'a'+i.art:'n'+norm(i.n);if(seen.has(k)||seen.has('n'+norm(i.n)))return false;seen.add(k);seen.add('n'+norm(i.n));return true})}
 async function load(){
   if(outbox.length)await flush();
   if(outbox.length||!navigator.onLine){const c=readCache(RID);if(c&&c.S){S=c.S;S.dlv=S.dlv||[];return}}
   const [a,b,c,h,dl]=await Promise.all([sb.from('items').select('*').eq('restaurant_id',RID).order('name'),sb.from('dishes').select('*').eq('restaurant_id',RID).order('name'),sb.from('reports').select('*').eq('restaurant_id',RID).eq('month',MONTH).maybeSingle(),sb.from('stock_counts').select('*').eq('restaurant_id',RID).order('taken_at',{ascending:false}).limit(24),sb.from('deliveries').select('*').eq('restaurant_id',RID).gte('received_at',MONTH+'-01').order('received_at',{ascending:false})]);
   if(a.error&&netErr(a.error)){const cc=readCache(RID);if(cc&&cc.S){S=cc.S;S.dlv=S.dlv||[];return}}
-  S.items=(a.data||[]).map(r=>({id:r.id,code:r.code,n:r.name,u:r.unit,p:+r.price,l:r.location,c:+r.count,pk:r.pack_name,art:r.art_no,ps:r.pack_size?+r.pack_size:null,sup:r.supplier,min:r.min_level!=null?+r.min_level:null}));
+  S.items=dedupeItems((a.data||[]).map(r=>({id:r.id,code:r.code,n:r.name,u:r.unit,p:+r.price,l:r.location,c:+r.count,pk:r.pack_name,art:r.art_no,ps:r.pack_size?+r.pack_size:null,sup:r.supplier,min:r.min_level!=null?+r.min_level:null})));
   S.dishes=(b.data||[]).map(r=>({id:r.id,n:r.name,price:+r.price,sold:+r.sold,ing:r.ingredients||[]}));
   S.ib=c.data?+c.data.opening_stock:0;S.buy=c.data?+c.data.purchases:0;S.hist=h.data||[];S.dlv=dl.data||[];cacheS();
 }
@@ -928,6 +930,7 @@ $('dlvPhoto').addEventListener('change',e=>{const fs=[...(e.target.files||[])];e
 $('dlvPdf').addEventListener('click',()=>{$('dlvCancel').click();show('items');$('impFile').click();setTimeout(()=>$('impBox').scrollIntoView({block:'start'}),300)});
 
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const p=pn($('nPrice').value);if(isNaN(p))return;
+  const ex=sameItem($('nName').value);if(ex){sm(`${ex.n} finns redan i listan – ingen dubblett skapades.`);loc=ex.l;e.target.reset();render();try{flash(ex.id)}catch(er){}return}
   const i={id:uid(),n:$('nName').value.trim(),u:$('nUnit').value,p,l:$('nLoc').value,c:0};S.items.push(i);S.items.sort((a,b)=>a.n.localeCompare(b.n,'sv'));saveItem(i);e.target.reset();render()});
 
 /* meny */
@@ -1085,6 +1088,7 @@ $('nName').addEventListener('input',e=>{$('nLoc').value=guessLoc(e.target.value)
 $('sCancel').addEventListener('click',()=>{$('newPanel').hidden=true;pendingCode=null});
 $('sSave').addEventListener('click',()=>{const n=$('sName').value.trim(),p=pn($('sPrice').value),ps=pn($('sPack').value);
   if(!n||isNaN(p)){sm('Fyll i namn och pris.');return}
+  {const ex=sameItem(n);if(ex){if(pendingCode&&!ex.code)ex.code=pendingCode;if(DLV)dlvAdd(ex);else ex.c=Math.round((ex.c+step(ex))*100)/100;saveItem(ex);$('newPanel').hidden=true;$('sName').value='';$('sPrice').value='';$('sPack').value='';pendingCode=null;render();sm(`${ex.n} fanns redan – streckkoden kopplades till den.`);return}}
   const it={id:uid(),code:pendingCode,n,u:$('sUnit').value,p,l:$('sLoc').value,ps:ps>1?ps:null,pk:ps>1?'förp':null,c:0};if(DLV){if(DLV.sup)it.sup=DLV.sup}else it.c=step(it);S.items.push(it);S.items.sort((a,b)=>a.n.localeCompare(b.n,'sv'));saveItem(it);
   $('newPanel').hidden=true;$('sName').value='';$('sPrice').value='';$('sPack').value='';pendingCode=null;loc=it.l;render();if(DLV){dlvAdd(it);sm(`${n} +1 (leverans)`)}else{sm(`${n} är tillagd i ${it.l.toLowerCase()}.`);flash(it.id)}});
 let liveFailed=false,stream=null,zx=null,raf=0,lastCode='',lastAt=0;
