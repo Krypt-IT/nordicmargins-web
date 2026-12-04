@@ -148,7 +148,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
   <div class="authcard">
     <svg viewBox="0 0 60 64" fill="none" stroke="#172321" stroke-width="6" stroke-linecap="square" width="44" height="47"><path d="M16 24 L30 10 L44 24"/><path d="M10 40 L30 20 L50 40"/><path d="M4 56 L30 30 L56 56"/></svg>
     <h1>Marginal</h1>
-    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.19</span></p>
+    <p class="hint">Lager, inventering och food cost för restaurangkök. <span style="opacity:.6">v5.20</span></p>
     <div class="seg" role="tablist"><button type="button" id="mLogin" aria-pressed="true">Logga in</button><button type="button" id="mSignup" aria-pressed="false">Skapa konto</button></div>
     <form id="authForm">
       <label for="aEmail">E-post</label><input class="f" id="aEmail" type="email" autocomplete="email" required>
@@ -265,7 +265,7 @@ nav button[aria-current=true] svg{color:#1f7a4d}
     <input type="file" id="impFile" multiple accept=".xlsx,.xls,.csv,text/csv,.pdf,application/pdf,.xml,text/xml,application/xml,image/*" hidden>
     <div id="impStep" hidden></div>
     <p class="msg" id="impMsg" role="status"></p>
-    <p class="hint" style="margin:6px 0 0;font-size:11px;opacity:.55;text-align:right">Version 5.19</p>
+    <p class="hint" style="margin:6px 0 0;font-size:11px;opacity:.55;text-align:right">Version 5.20</p>
   </div>
 </section>
 
@@ -398,7 +398,7 @@ const EN={
 'Personen skapar sedan ett konto på nordicmargins.se/app med samma e-post och kommer direkt in i din restaurang.':'The person then creates an account at nordicmargins.se/app with the same email and goes straight into your restaurant.',
 'Användarvillkor':'Terms of use','Integritetspolicy':'Privacy policy','Frågor eller radera konto: info@nordicmargins.se':'Questions or delete account: info@nordicmargins.se',
 'Skannar':'Scanning','Håll streckkoden i rutan':'Hold the barcode inside the frame','Klar':'Done',
-'Inventera':'Count','Rapport':'Report','Alla':'All','Kyl':'Fridge','Frys':'Freezer','Torrförråd':'Dry store','Bar':'Bar',
+'Inventera':'Count','Rapport':'Report','Alla':'All','Kyl':'Fridge','Frys':'Freezer','Torrförråd':'Dry store','Bar':'Bar','Prepp':'Prep',
 'Lagervärde totalt':'Total stock value','Food cost för menyn':'Menu food cost','Viktat efter hur mycket varje rätt säljer':'Weighted by how much each dish sells',
 'Faktisk food cost':'Actual food cost','Restaurang':'Restaurant','Ägare':'Owner',
 'Inga råvaror här än. Skanna en vara för att börja.':'No items here yet. Scan an item to get started.','Inga råvaror än.':'No items yet.',
@@ -525,7 +525,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if
 if(!window.supabase){$('splash').hidden=true;$('auth').hidden=false;$('aMsg').textContent='Kunde inte ansluta till servern. Kontrollera internet och ladda om sidan.';throw new Error('supabase saknas')}
 const sb=window.supabase.createClient('https://pquyhrbogqmmtjvwjhkd.supabase.co','sb_publishable_-Y8eFxapLaflPq16dm43gw_APtApYL4',{auth:{persistSession:true,autoRefreshToken:true}});
 window.addEventListener('unhandledrejection',e=>{const t='Fel: '+((e.reason&&e.reason.message)||e.reason);if(!$('auth').hidden)$('aMsg').textContent=t;else if(!$('setup').hidden)$('sMsg').textContent=t;else $('sync').textContent=' · '+t});
-const LOCS=['Kyl','Frys','Torrförråd','Bar'];
+const LOCS=['Kyl','Frys','Torrförråd','Bar','Prepp'];
 $('langA').innerHTML=langSwitch();$('langS').innerHTML=langSwitch();
 const SEED_ITEMS=[['lax','Laxfilé','kg',189,'Kyl',6,null,'Fiskgrossisten',3],['gra','Grädde 36 %','l',42,'Kyl',12,null,'Grossisten',6],['smo','Smör','kg',98,'Kyl',8,null,'Grossisten',4],['agg','Ägg','st',3.2,'Kyl',120,30,'Gården',60],['cit','Citron','st',5,'Kyl',30,null,'Grossisten',20],['dil','Dill','knippe',18,'Kyl',10,null,'Grossisten',5],['oxf','Oxfilé','kg',459,'Frys',4,null,'Köttgrossisten',3],['kyc','Kycklinglårfilé','kg',119,'Frys',10,null,'Köttgrossisten',5],['pom','Pommes frites','kg',32,'Frys',25,2.5,'Grossisten',10],['pot','Potatis','kg',12,'Torrförråd',40,10,'Grossisten',20],['ris','Jasminris','kg',28,'Torrförråd',15,5,'Grossisten',5],['olj','Olivolja','l',95,'Torrförråd',6,null,'Grossisten',2],['vin','Rödvin (till sås)','flaska',89,'Torrförråd',6,null,'Systembolaget',3]];
 const SEED_DISHES=[['Lax med dillpotatis',289,140,[['lax',.2],['pot',.25],['smo',.03],['gra',.05],['dil',.2],['cit',.5]]],['Oxfilé med pommes och rödvinssås',349,90,[['oxf',.2],['pom',.2],['smo',.04],['vin',.1]]],['Krämig kyckling med ris',219,160,[['kyc',.2],['ris',.1],['gra',.1],['olj',.02]]]];
