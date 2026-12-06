@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support – Nordic Margins</title>
+<meta name="description" content="Kontakta supporten för Marginal och restaurangsystemet. Du får ett ärendenummer direkt.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--granskog:#172321;--linne:#F5F1E8;--mynta:#C6F0D0;--text2:#4a5553}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--granskog);background:var(--linne);-webkit-font-smoothing:antialiased}
+h1,h2,.sg{font-family:'Space Grotesk',Inter,sans-serif}
+.top{background:var(--granskog);padding:20px 24px}
+.top a{color:var(--linne);text-decoration:none;display:inline-flex;align-items:center;gap:10px;font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:18px}
+.wrap{max-width:720px;margin:0 auto;padding:56px 24px 80px}
+.kicker{font-size:13px;letter-spacing:.14em;font-weight:600;color:var(--text2);margin:0 0 12px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 18px}
+p{font-size:18px;line-height:1.6;margin:0 0 16px}
+.card{background:#fff;border-radius:20px;padding:28px;margin:32px 0}
+.btn{display:inline-block;font-weight:600;font-size:17px;text-decoration:none;padding:16px 28px;border-radius:999px;background:var(--granskog);color:var(--linne)}
+.btn.ghost{background:var(--mynta);color:var(--granskog)}
+ul{padding-left:20px;margin:0 0 20px}
+li{font-size:17px;line-height:1.7}
+.small{font-size:14px;color:var(--text2)}
+
+label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #d8d2c4;border-radius:12px;background:#fff;color:var(--granskog);margin:0 0 16px}
+textarea{min-height:140px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+button.btn{border:0;cursor:pointer}button.btn:disabled{opacity:.6}
+.ok{background:var(--mynta);border-radius:16px;padding:20px;font-size:17px}
+.err{color:#9b2c2c;font-weight:600}
+.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="top"><a href="/"><svg width="22" height="23" viewBox="0 0 60 64" aria-hidden="true"><path d="M16 24 L30 10 L44 24" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M10 40 L30 20 L50 40" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M4 56 L30 30 L56 56" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/></svg>Nordic Margins</a></div>
+<main class="wrap">
+<p class="kicker">SUPPORT</p>
+<h1>Hur kan vi hjälpa till?</h1>
+<p>Skriv vad det gäller så får du ett ärendenummer och ett svar direkt till din e-post. Ärenden om kassan, inloggning eller lön tar vi samma vardag. Övrigt besvaras inom två arbetsdagar.</p>
+<p class="small">Är du redan kund? Använd gärna <b>Hjälp &amp; support</b> i appen – då ser vi direkt vilken restaurang det gäller.</p>
+<div class="card">
+<form id="sf" novalidate>
+<label for="cat">Vad gäller det?</label>
+<select id="cat" name="category">
+<option value="ovrigt">Fråga om Marginal eller restaurangsystemet</option>
+<option value="kassa">Kassan</option><option value="inloggning">Inloggning</option><option value="lon">Lön och tidrapporter</option>
+<option value="schema">Schema och personal</option><option value="bokningar">Bokningar</option><option value="lager">Lager, recept och food cost</option>
+<option value="faktura">Abonnemang och faktura</option>
+</select>
+<div class="grid"><div><label for="name">Namn</label><input id="name" name="name" required autocomplete="name"></div>
+<div><label for="email">E-post</label><input id="email" name="email" type="email" required autocomplete="email"></div></div>
+<label for="subject">Ämne</label><input id="subject" name="subject" required maxlength="200">
+<label for="message">Beskriv ärendet</label><textarea id="message" name="message" required></textarea>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="small">Vi använder uppgifterna bara för att svara på ditt ärende. Läs mer i vår <a href="/integritet.html">integritetspolicy</a>.</p>
+<button class="btn" id="sb">Skicka</button>
+<p id="st" role="status" aria-live="polite"></p>
+</form>
+</div>
+<p class="small">Du kan också mejla <a href="mailto:info@nordicmargins.se">info@nordicmargins.se</a>.</p>
+</main>
+<script>
+(function(){
+  var f=document.getElementById('sf'), st=document.getElementById('st'), b=document.getElementById('sb');
+  f.addEventListener('submit', function(e){
+    e.preventDefault(); st.className=''; st.textContent='';
+    var d={}; new FormData(f).forEach(function(v,k){ d[k]=String(v).trim(); }); d.source='web';
+    if(!d.name||!d.email||!d.subject||d.message.length<5){ st.className='err'; st.textContent='Fyll i alla fält.'; return; }
+    b.disabled=true; b.textContent='Skickar…';
+    fetch('https://pquyhrbogqmmtjvwjhkd.supabase.co/functions/v1/rs-support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(x){
+        if(!x.ok||x.j.error){ throw new Error(x.j.error||'fel'); }
+        var box=document.createElement('div'); box.className='ok';
+        box.textContent='Tack! Ditt ärendenummer är #'+x.j.no+'.'+(x.j.mailed?' En bekräftelse har skickats till '+d.email+'.':'');
+        f.replaceWith(box);
+      })
+      .catch(function(err){ st.className='err'; st.textContent=(err&&err.message&&err.message!=='fel'?err.message:'Det gick inte att skicka. Mejla info@nordicmargins.se.'); b.disabled=false; b.textContent='Skicka'; });
+  });
+})();
+</script>
+</body>
+</html>
