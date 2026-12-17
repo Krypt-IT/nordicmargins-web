@@ -19,139 +19,106 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--granskog:#172321;--linne:#F5F1E8;--mynta:#C6F0D0;--text2:#3d4a47;--ljus2:#d8d3c7;--kant:#d9d3c4}
+:root{--granskog:#172321;--linne:#F5F1E8;--mynta:#C6F0D0;--text2:#3d4a47;--ljus2:#d8d3c7;--kant:#d9d3c4;--dim:#b9b4a8}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--granskog);background:var(--linne);-webkit-font-smoothing:antialiased}
 h1,h2,h3,.sg{font-family:'Space Grotesk',Inter,sans-serif}
 a{color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-.btn{display:inline-block;font-weight:600;font-size:16px;text-decoration:none;padding:16px 28px;border-radius:12px;border:1px solid transparent;cursor:pointer;font-family:inherit}
-.btn-mynta{background:var(--mynta);color:var(--granskog)}
-.btn-mynta:hover{background:#b3e8c0}
-.btn-ghost{color:var(--linne);border-color:rgba(245,241,232,.4)}
-.btn-ghost:hover{border-color:var(--linne)}
-.btn-dark{background:var(--granskog);color:var(--linne)}
-.btn-outline{color:var(--granskog);border-color:var(--granskog)}
-header{background:var(--granskog);color:var(--linne)}
-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:20px;padding-bottom:20px}
+.btn{display:inline-block;font-weight:600;font-size:16px;text-decoration:none;padding:16px 28px;border-radius:999px;border:1px solid transparent;cursor:pointer;font-family:inherit;line-height:1.2}
+.btn-dark{background:var(--granskog);color:var(--linne)}.btn-dark:hover{background:#24352f}
+.btn-mynta{background:var(--mynta);color:var(--granskog)}.btn-mynta:hover{background:#b3e8c0}
+.btn-outline{color:var(--granskog);border-color:var(--granskog)}.btn-outline:hover{background:rgba(23,35,33,.06)}
+.btn-sm{padding:13px 22px;font-size:15px}
+.kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--text2)}
+/* meny */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:22px;padding-bottom:22px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:600;font-size:20px}
-.links{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
-.links a{text-decoration:none;font-size:15px}
-.links .btn{padding:12px 20px;font-size:15px}
-.hero{display:flex;flex-wrap:wrap;align-items:center;gap:56px;padding-top:64px;padding-bottom:96px}
-.hero-text{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:24px}
-.kicker{margin:0;font-size:14px;font-weight:600;letter-spacing:.12em;color:var(--mynta)}
-h1{margin:0;font-weight:700;font-size:clamp(38px,5.5vw,60px);line-height:1.05;letter-spacing:-.02em}
-.lead{margin:0;font-size:19px;line-height:1.6;color:var(--ljus2);max-width:560px}
-.ctas{display:flex;flex-wrap:wrap;gap:16px;padding-top:8px}
-.card{flex:1 1 360px;min-width:0;background:#22302d;border-radius:20px;padding:28px}
-.card-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:12px}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:26px;font-size:15px;font-weight:500}
+.links a{text-decoration:none}.links a:not(.btn):hover{color:#2f6b46}
+.links .btn{padding:11px 20px;font-size:15px}
+.lang{font:inherit;font-size:14px;background:transparent;color:var(--granskog);border:1px solid var(--kant);border-radius:999px;padding:8px 12px;cursor:pointer}
+/* hero */
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:64px;padding-top:64px;padding-bottom:112px}
+.hero-text{flex:999 1 500px;min-width:0;display:flex;flex-direction:column;gap:26px}
+h1{margin:0;font-weight:700;font-size:clamp(42px,6vw,72px);line-height:1.02;letter-spacing:-.03em}
+.lead{margin:0;font-size:20px;line-height:1.6;color:var(--text2);max-width:540px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px}
+.fine{margin:0;font-size:14px;color:var(--text2)}
+.card{flex:1 1 380px;min-width:0;background:var(--granskog);color:var(--linne);border-radius:28px;padding:32px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px}
 .card-head span:first-child{font-weight:600;font-size:18px}
-.muted{font-size:12px;color:#b9b4a8}
-.row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;padding:12px 0;border-top:1px solid rgba(245,241,232,.15);font-size:15px}
+.muted{font-size:12px;color:var(--dim)}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;padding:14px 0;border-top:1px solid rgba(245,241,232,.15);font-size:15px}
 .row span:not(:first-child){text-align:right}
-.row.th{border-top:none;font-size:12px;font-weight:600;letter-spacing:.06em;color:#b9b4a8;padding:0 0 8px}
-.fc{font-weight:600;color:var(--mynta)}
-.flag .fc{color:#ffb38a}
-.card-note{margin:12px 0 0;font-size:13px;line-height:1.5;color:#b9b4a8}
-section{padding:96px 0}
-h2{margin:0;font-weight:700;font-size:clamp(30px,4vw,40px);line-height:1.1}
-.intro{display:flex;flex-direction:column;gap:12px;max-width:640px;margin-bottom:40px}
-.intro p,.about p{margin:0;font-size:18px;line-height:1.6;color:var(--text2)}
-.steps{display:flex;flex-wrap:wrap;gap:24px}
-.step{flex:1 1 280px;display:flex;flex-direction:column;gap:12px;padding:32px;border:1px solid var(--kant);border-radius:16px;background:#fff}
-.num{width:40px;height:40px;border-radius:20px;background:var(--mynta);display:flex;align-items:center;justify-content:center;font-weight:700}
-.step h3{margin:0;font-weight:600;font-size:22px}
+.row.th{border-top:none;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--dim);padding:0 0 8px}
+.fc{font-weight:600;color:var(--mynta)}.flag .fc{color:#ffb38a}
+.card-note{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--dim)}
+/* sektioner */
+section{padding:112px 0}
+h2{margin:0;font-weight:700;font-size:clamp(32px,4vw,44px);line-height:1.08}
+.intro{display:flex;flex-direction:column;gap:14px;max-width:640px;margin-bottom:48px}
+.intro p{margin:0;font-size:18px;line-height:1.6;color:var(--text2)}
+.white{background:#fff}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.offer{border-radius:24px;padding:36px;display:flex;flex-direction:column;gap:16px}
+.offer h3{margin:0;font-size:28px;font-weight:700}
+.offer p{margin:0;font-size:16px;line-height:1.6}
+.offer .btn{margin-top:auto;align-self:flex-start}
+.offer.dark{background:var(--granskog);color:var(--linne)}.offer.dark .kicker{color:var(--mynta)}.offer.dark p{color:var(--ljus2)}
+.offer.linne{background:var(--linne)}.offer.linne p{color:var(--text2)}
+.offer.mint{background:var(--mynta)}.offer.mint .kicker{color:var(--granskog)}
+.offer .price{font-family:'Space Grotesk',Inter,sans-serif;font-size:34px;line-height:1.1;font-weight:700;margin-top:8px}
+.offer .price small{font-family:Inter,sans-serif;font-size:15px;font-weight:500}
+.offer.dark .price{color:var(--mynta)!important}.offer.dark .offer .price small{color:var(--ljus2)}
+.offer .note{font-size:14px!important}
+.offer.dark .note{color:var(--dim)!important}
+.dot{display:inline-flex;align-items:center;gap:8px}.dot i{width:8px;height:8px;border-radius:50%;background:#e0a84a}
+.plist{margin-top:8px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.plist div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(23,35,33,.2);padding-top:10px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px}
+.step{display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--granskog);padding-top:20px}
+.step .n{font-size:15px;font-weight:700}
+.step h3{margin:0;font-size:22px;font-weight:600}
 .step p{margin:0;font-size:16px;line-height:1.6;color:var(--text2)}
-.offers-bg{background:#fff}
-.offers{display:flex;flex-wrap:wrap;gap:24px}
-.offer{flex:1 1 320px;display:flex;flex-direction:column;gap:16px;padding:40px;border-radius:20px}
-.offer.dark{background:var(--granskog);color:var(--linne)}
-.offer.mint{background:var(--mynta)}
-.offer.mint .tag{color:var(--granskog)}
-.offer.mint p,.offer.mint ul{color:var(--granskog)}
-.offer.mint p:not(.tag):not(.price){margin:0;font-size:17px;line-height:1.6}
-.offer.light{background:var(--linne);border:1px solid var(--kant)}
-.offer h3{margin:0;font-weight:700;font-size:30px}
-.offer .tag{margin:0;font-size:13px;font-weight:600;letter-spacing:.12em}
-.offer.dark .tag{color:var(--mynta)}
-.offer.light .tag{color:var(--text2)}
-.price{margin:0;font-weight:700;font-size:44px;color:var(--mynta)}
-.price small{display:block;margin-top:6px;font-size:15px;font-weight:500;color:var(--ljus2);font-family:Inter,sans-serif}
-.offer ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.5}
-.offer.light p,.offer.light ul{color:var(--text2)}
-.offer.light p{margin:0;font-size:17px;line-height:1.6}
-.offer .btn{align-self:flex-start;margin-top:auto}
-.sub{font-size:16px;font-weight:500;color:var(--text2);font-family:Inter,sans-serif}
-.about{display:flex;flex-wrap:wrap;gap:48px;align-items:center}
-.photo{flex:1 1 320px;min-height:320px;border-radius:20px;background:var(--granskog);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:24px;padding:40px}
-.photo p{margin:0;font-weight:600;font-size:26px;line-height:1.25;color:var(--linne);max-width:300px}
-.about-text{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px}
-.nl{background:var(--mynta)}
-.nl-grid{display:flex;flex-wrap:wrap;gap:40px;align-items:center}
-.nl-text{flex:1 1 380px}
-.nl-text h2{margin:8px 0 12px}
-.nl-text p{margin:0 0 8px;line-height:1.6}
-.nl-list{margin:12px 0 0;padding-left:20px;line-height:1.7}
-.nl-box{flex:1 1 380px;min-width:0}
-.nl-gift{margin-top:22px;background:#fff;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.5;color:var(--granskog)}
-.nl-gift span{color:var(--text2)}
+.about{background:var(--granskog);color:var(--linne)}
+.about-grid{display:flex;flex-wrap:wrap;gap:64px;align-items:flex-start}
+.quote{flex:1 1 420px;margin:0;font-size:clamp(30px,3.6vw,44px);line-height:1.15;font-weight:600}
+.about-text{flex:1 1 420px;display:flex;flex-direction:column;gap:18px}
+.about-text p{margin:0;font-size:18px;line-height:1.65;color:var(--ljus2)}
+.about-text .sign{font-weight:600;font-size:17px;color:var(--mynta)}
+/* nyhetsbrev + kontakt */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;align-items:start}
+.box{border-radius:24px;padding:40px;display:flex;flex-direction:column;gap:16px}
+.box h2{font-size:32px}
+.box>p{margin:0;font-size:17px;line-height:1.6}
+.box.mint{background:var(--mynta)}
+.box.vit{background:#fff;border:1px solid var(--kant)}.box.vit>p{color:var(--text2)}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+input,textarea,select{font:inherit;font-weight:400;font-size:16px;padding:12px 14px;border:1px solid #b9b2a2;border-radius:12px;background:#fff;color:var(--granskog)}
+input:focus,textarea:focus,select:focus,.btn:focus-visible,a:focus-visible{outline:3px solid #2f6b46;outline-offset:2px}
+textarea{resize:vertical}
+#kontaktform{display:flex;flex-direction:column;gap:14px}
+#kontaktform .btn{align-self:flex-start}
 .nl .sib-form{padding:0!important;background:transparent!important;text-align:left!important;font-family:Inter,sans-serif!important}
 .nl #sib-form-container{max-width:none}
-.nl #sib-container{max-width:none!important;background:#fff!important;border:0!important;border-radius:20px!important;padding:32px!important;text-align:left!important}
+.nl #sib-container{max-width:none!important;background:transparent!important;border:0!important;padding:0!important;text-align:left!important}
 .nl #sib-container .sib-form-block,.nl #sib-container .form__entry{padding:0!important}
 .nl #sib-container .entry__label{font-family:Inter,sans-serif!important;font-size:14px!important;font-weight:600!important;color:var(--granskog)!important;margin-bottom:6px}
 .nl #sib-container .entry__field{border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important}
-.nl #sib-container input.input{width:100%;box-sizing:border-box;font:inherit;font-family:Inter,sans-serif!important;font-size:16px!important;padding:12px 14px!important;height:auto!important;border:1px solid #b9b2a2!important;border-radius:10px!important;background:#fff!important;color:var(--granskog)!important}
-.nl #sib-container input::placeholder{font-family:Inter,sans-serif!important;color:#9a9486!important}
-.nl #sib-container .entry__choice{font-family:Inter,sans-serif;font-size:13px;line-height:1.5;color:var(--text2)}
+.nl #sib-container input.input{width:100%;font-family:Inter,sans-serif!important;font-size:16px!important;padding:12px 14px!important;height:auto!important;border:1px solid var(--granskog)!important;border-radius:12px!important;background:#fff!important;color:var(--granskog)!important}
+.nl #sib-container .entry__choice,.nl #sib-container .entry__choice label{font-family:Inter,sans-serif;font-weight:400!important;font-size:13px;line-height:1.5;color:var(--granskog);flex-direction:row;align-items:flex-start;gap:10px}
 .nl #sib-container .entry__choice p,.nl .nl-legal p{margin:0}
-.nl #sib-container .entry__choice a,.nl .nl-legal a{color:var(--granskog)!important}
 .nl .nl-legal{font-family:Inter,sans-serif;font-size:12px;line-height:1.5;color:var(--text2)}
 .nl #sib-container .sib-form-block__button{font-family:Inter,sans-serif!important;font-size:16px!important;font-weight:600!important;background:var(--granskog)!important;color:var(--linne)!important;border:0!important;border-radius:999px!important;padding:14px 26px!important;cursor:pointer}
-.nl #sib-container .sib-form-block__button:hover{opacity:.9}
 .nl .entry__error{font-family:Inter,sans-serif!important;font-size:13px!important;border-radius:8px!important;margin-top:6px}
 .nl #sib-form{background:transparent!important;padding:0!important;border-radius:0!important;gap:0!important}
-.nl #sib-container .entry__choice label{font-weight:400!important;flex-direction:row;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:var(--text2)}
 .nl .sib-form-message-panel{max-width:none!important;border-radius:12px!important;font-family:Inter,sans-serif!important;margin:0 0 16px!important}
-.contact{background:var(--granskog);color:var(--linne)}
-.contact-grid{display:flex;flex-wrap:wrap;gap:48px}
-.contact-info{flex:1 1 380px;display:flex;flex-direction:column;gap:16px}
-.contact-info p{margin:0;font-size:18px;line-height:1.6;color:var(--ljus2)}
-.contact-info a{color:var(--mynta)}
-form{flex:1 1 420px;display:flex;flex-direction:column;gap:16px;background:var(--linne);border-radius:20px;padding:32px;color:var(--granskog)}
-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
-input,textarea{font:inherit;font-weight:400;font-size:16px;padding:12px 14px;border:1px solid #b9b2a2;border-radius:10px;background:#fff;color:var(--granskog)}
-input:focus,textarea:focus,.btn:focus-visible,a:focus-visible{outline:3px solid var(--mynta);outline-offset:2px}
-textarea{resize:vertical}
-.principles{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}
-.principle{flex:1 1 180px;padding:20px;border-radius:14px;background:#fff;border:1px solid var(--kant)}
-.principle h3{margin:0 0 6px;font-size:18px;font-weight:600}
-.principle p{margin:0;font-size:15px;line-height:1.5;color:var(--text2)}
-.footlinks{display:flex;gap:16px;flex-wrap:wrap}
-.footlinks a{color:#b9b4a8;font-size:13px}
-.signature{margin:8px 0 0;font-size:17px;font-weight:600;color:var(--granskog)}
 footer{background:#101917;color:var(--linne)}
-.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:32px;padding-bottom:32px}
-.foot p{margin:0;font-size:13px;color:#b9b4a8}
-@media (max-width:640px){.links a:not(.btn){display:none}section{padding:64px 0}.offer{padding:28px}}
-.lang{font:inherit;font-size:14px;background:transparent;color:var(--linne);border:1px solid rgba(245,241,232,.4);border-radius:10px;padding:8px 10px;cursor:pointer}
-.lang option{color:#172321;background:#F5F1E8}
-.newpill{display:inline-block;margin-left:4px;padding:2px 7px;border-radius:999px;background:var(--mynta);color:var(--granskog);font-size:11px;font-weight:700;letter-spacing:.04em;vertical-align:1px}
-.sys-teaser{background:var(--linne);padding:72px 0}
-.sys-grid{display:flex;flex-wrap:wrap;gap:40px;align-items:center;background:#fff;border:1px solid var(--kant);border-radius:24px;padding:44px}
-.sys-text{flex:999 1 420px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
-.sys-text p{margin:0;font-size:18px;line-height:1.6;color:var(--text2)}
-.sys-kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px!important;font-weight:600;letter-spacing:.1em;color:#93641c!important;background:#fbf1df;border-radius:999px;padding:5px 12px}
-.sys-kicker i{width:8px;height:8px;border-radius:50%;background:#e0a84a}
-.sys-list{flex:1 1 260px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
-.sys-list li{padding:12px 16px;border-radius:12px;background:var(--linne);font-weight:500}
-.sys-list li::before{content:"✓";color:#2f6b46;font-weight:700;margin-right:10px}
-[dir=rtl] .row span:not(:first-child){text-align:left}
-[dir=rtl] ul{padding-left:0;padding-right:20px}
-[lang=ar] body,[lang=ar] h1,[lang=ar] h2,[lang=ar] h3,[lang=ar] .sg,[lang=ar] input,[lang=ar] textarea,[lang=ar] select,[lang=ar] button{font-family:'Noto Sans Arabic','Space Grotesk',Inter,sans-serif!important}
-[lang=ar] .kicker,[lang=ar] .tag{letter-spacing:0}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:36px;padding-bottom:36px;font-size:13px}
+.foot nav{display:flex;flex-wrap:wrap;gap:20px}.foot nav a,.foot p{color:var(--dim);margin:0}
+@media (max-width:760px){.links a:not(.btn){display:none}section{padding:72px 0}.hero{padding-top:32px;padding-bottom:72px}.offer,.box{padding:28px}}
 </style>
 <link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
 <script>
@@ -160,137 +127,103 @@ window.va = window.va || function () { (window.vaq = window.vaq || []).push(argu
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<header>
-<nav class="wrap" aria-label="Huvudmeny">
-<a class="brand sg" href="/"><svg width="32" height="34" viewBox="0 0 60 64" aria-hidden="true"><path d="M16 24 L30 10 L44 24" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M10 40 L30 20 L50 40" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M4 56 L30 30 L56 56" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/></svg>Nordic Margins</a>
-<div class="links">
-<select class="lang" aria-label="Språk" onchange="location.href=this.value"><option value="/" selected>Svenska</option><option value="/en/">English</option></select>
-<a href="#sa-funkar-det">Så funkar det</a>
-<a href="#erbjudande">Erbjudanden</a>
+<header class="wrap top">
+<a class="brand sg" href="/"><svg width="30" height="32" viewBox="0 0 60 64" aria-hidden="true"><path d="M16 24 L30 10 L44 24" fill="none" stroke="#172321" stroke-width="6" stroke-linecap="square"/><path d="M10 40 L30 20 L50 40" fill="none" stroke="#172321" stroke-width="6" stroke-linecap="square"/><path d="M4 56 L30 30 L56 56" fill="none" stroke="#172321" stroke-width="6" stroke-linecap="square"/></svg>Nordic Margins</a>
+<nav class="links" aria-label="Huvudmeny">
+<a href="#erbjudande">Appen</a>
+<a href="/restaurangsystem/">Restaurangsystem</a>
+<a href="#tjanster">Tjänster</a>
 <a href="#om">Om oss</a>
-<a href="/restaurangsystem/">Restaurangsystem <span class="newpill">Ny</span></a>
-<a class="btn btn-mynta" href="/app/">Prova appen</a>
-</div>
+<select class="lang" aria-label="Språk" onchange="location.href=this.value"><option value="/" selected>Svenska</option><option value="/en/">English</option></select>
+<a class="btn btn-dark" href="/app/">Prova gratis</a>
 </nav>
-<div class="wrap hero">
-<div class="hero-text">
-<p class="kicker">FÖR RESTAURANGKÖK I SVERIGE</p>
-<h1>Lager, inventering och food cost – direkt i mobilen.</h1>
-<p class="lead">Marginal skannar dina varor, räknar lagervärdet och visar vad varje rätt kostar att laga. Byggt av en kökschef, för kök som inte har tid att räkna.</p>
-<div class="ctas">
-<a class="btn btn-mynta" href="/app/">Prova gratis</a>
-<a class="btn btn-ghost" href="#sa-funkar-det">Så funkar det</a>
-</div>
-</div>
-<div class="card" aria-label="Exempel från appen Marginal">
-<div class="card-head"><span class="sg">Inventering · kyl</span><span class="muted">Exempel, fiktiva siffror</span></div>
-<div class="row th"><span>RÅVARA</span><span>ANTAL</span><span>PRIS</span><span>VÄRDE</span></div>
-<div class="row"><span>Laxfilé</span><span>6 kg</span><span>189 kr</span><span class="fc">1 134 kr</span></div><div class="row flag"><span>Grädde 36 %</span><span>2 kartong</span><span>42 kr/l</span><span class="fc">1 008 kr</span></div><div class="row"><span>Smör</span><span>3 kg</span><span>98 kr</span><span class="fc">294 kr</span></div>
-<p class="card-note"><b>Under beställningsnivå:</b> Grädde 36 %. Skanna, räkna, spara. Inventeringen blir en PDF till ägaren eller revisorn – och appen säger vad som behöver beställas.</p>
-</div>
-</div>
 </header>
 
 <main>
-<section id="sa-funkar-det">
+<div class="wrap hero">
+<div class="hero-text">
+<p class="kicker">FÖR RESTAURANGKÖK I SVERIGE</p>
+<h1>Vet vad varje rätt tjänar.</h1>
+<p class="lead">Lager, inventering och food cost i mobilen – och snart hela restaurangen i ett system. Byggt av en kökschef, för kök som inte har tid att räkna.</p>
+<div class="ctas">
+<a class="btn btn-dark" href="/app/">Prova appen gratis</a>
+<a class="btn btn-outline" href="/restaurangsystem/">Se restaurangsystemet</a>
+</div>
+<p class="fine">30 dagar gratis · Ingen bindningstid · Byggt i Örebro</p>
+</div>
+<div class="card" aria-label="Exempel från appen Marginal">
+<div class="card-head"><span class="sg">Inventering · kyl</span><span class="muted">Exempel, fiktiva siffror</span></div>
+<div class="row th"><span>RÅVARA</span><span>ANTAL</span><span>VÄRDE</span></div>
+<div class="row"><span>Laxfilé</span><span>6 kg</span><span class="fc">1 134 kr</span></div>
+<div class="row flag"><span>Grädde 36 %</span><span>2 kartong</span><span class="fc">1 008 kr</span></div>
+<div class="row"><span>Smör</span><span>3 kg</span><span class="fc">294 kr</span></div>
+<p class="card-note"><b>Under beställningsnivå:</b> Grädde 36 %. Inventeringen blir en PDF till ägaren eller revisorn – och appen säger vad som behöver beställas.</p>
+</div>
+</div>
+
+<section id="erbjudande" class="white">
 <div class="wrap">
 <div class="intro">
-<h2>Från hyllan till siffran</h2>
-<p>Ingen installation och ingen utbildning. Öppna appen i mobilen och börja skanna.</p>
+<h2>Välj det som passar ert kök</h2>
+<p>Börja med appen, låt oss räkna åt er, eller samla allt i ett system.</p>
 </div>
-<div class="steps">
-<div class="step"><div class="num sg">1</div><h3>Skanna varorna</h3><p>Håll upp streckkoden mot kameran. Första gången fyller du i pris – sedan känns varan igen. Fungerar även i kylrum utan täckning.</p></div>
-<div class="step"><div class="num sg">2</div><h3>Inventera på minuter</h3><p>Räkna per lagerplats med stora knappar. Spara inventeringen och ladda ner den som PDF eller Excel.</p></div>
-<div class="step"><div class="num sg">3</div><h3>Se vad rätterna kostar</h3><p>Lägg in recepten en gång. Appen räknar food cost per tallrik och jämför med vad som faktiskt gick åt – så ser du svinnet.</p></div>
-</div>
-</div>
-</section>
-
-<section id="erbjudande" class="offers-bg">
-<div class="wrap offers">
+<div class="grid3">
 <div class="offer dark">
-<p class="tag" style="display:flex;align-items:center;gap:10px"><svg width="24" height="26" viewBox="0 0 60 64" aria-hidden="true"><path d="M16 24 L30 10 L44 24" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M10 40 L30 20 L50 40" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M4 56 L30 30 L56 56" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/></svg>BETA · GRATIS ATT PROVA</p>
-<h3>Marginal <span class="sub">by Nordic Margins</span></h3>
-<p class="price sg">0 kr <small>i 30 dagar · därefter 299&nbsp;kr/mån eller 2&nbsp;990&nbsp;kr/år exkl. moms<br>Betala i appen när testperioden är slut</small></p>
-<ul>
-<li>Skanna varor med mobilens kamera</li>
-<li>Inventering per lagerplats – PDF och Excel</li>
-<li>Leveranser, leverantörer och beställningslistor</li>
-<li>Food cost per rätt och månadsrapport</li>
-<li>Hela personalen i samma lager, på svenska och engelska</li>
-</ul>
-<a class="btn btn-mynta" href="/app/">Prova gratis</a>
+<p class="kicker">APPEN</p>
+<h3>Marginal</h3>
+<p>Skanna varor, inventera per lagerplats, beställ och se food cost per rätt – hela personalen i samma lager.</p>
+<p class="price">299 kr<small> /mån exkl. moms</small></p>
+<p class="note">30 dagar gratis · eller 2 990 kr/år</p>
+<a class="btn btn-mynta btn-sm" href="/app/">Prova gratis</a>
 </div>
-<div class="offer mint">
-<p class="tag">TILLÄGG</p>
-<h3>Menyanalys</h3>
-<p>Vill du att vi gör jobbet? Vi räknar igenom hela menyn åt dig och går igenom resultatet.</p>
-<p class="price sg" style="color:var(--granskog)">990 kr <small style="color:var(--text2)">exkl. moms · introduktionspris</small></p>
-<ul>
-<li>Kostnad och vinst per portion för hela menyn</li>
-<li>Konkreta förslag per rätt</li>
-<li>Genomgång på plats i Örebro eller via video</li>
-</ul>
-<a class="btn btn-dark" href="#kontakt" data-amne="Menyanalys">Boka menyanalys</a>
+<div class="offer linne" id="restaurangsystem">
+<p class="kicker dot"><i></i>NYTT · I TEST</p>
+<h3>Hela restaurangen</h3>
+<p>Schema, stämpelklocka, bokningar, lager, lön och kassa – ett fast pris per restaurang.</p>
+<p class="price">från 990 kr<small> /mån exkl. moms</small></p>
+<p class="note">Kassan ingår i Komplett · 1 990 kr/mån</p>
+<a class="btn btn-dark btn-sm" href="/restaurangsystem/">Läs mer och se priser</a>
 </div>
-<div class="offer light">
-<p class="tag">UTBILDNING</p>
-<h3>Kalkyl för kockar</h3>
-<p>En praktisk workshop där ditt kök lär sig räkna vad varje tallrik kostar och tjänar – med er egen meny som övning.</p>
-<ul>
-<li>3 timmar på plats i ert kök</li>
-<li>Arbetsbok och kalkylmall ingår</li>
-<li>Gästlektioner för restaurangskolor och YH</li>
-</ul>
-<p class="price sg" style="color:var(--granskog)">från 5 900 kr <small style="color:var(--text2)">per workshop, exkl. moms</small></p>
-<a class="btn btn-outline" href="#kontakt" data-amne="Utbildning – workshop för vårt kök">Boka utbildning</a>
+<div class="offer mint" id="tjanster">
+<p class="kicker">TJÄNSTER</p>
+<h3>Vi räknar åt er</h3>
+<p>En menyanalys av hela menyn, eller en workshop där köket lär sig räkna med er egen meny.</p>
+<div class="plist"><div><span>Menyanalys</span><b>990 kr</b></div><div><span>Workshop, 3 timmar</span><b>från 5 900 kr</b></div></div>
+<p class="note">Exkl. moms · på plats i Örebro eller via video</p>
+<a class="btn btn-dark btn-sm" href="#kontakt" data-amne="Menyanalys">Boka</a>
+</div>
 </div>
 </div>
 </section>
 
-<section id="restaurangsystem" class="sys-teaser">
-<div class="wrap sys-grid">
-<div class="sys-text">
-<p class="sys-kicker"><i></i>UNDER UTVECKLING</p>
-<h2>Marginal Restaurangsystem</h2>
-<p>Nästa steg: schema, stämpelklocka, bokningar, lager, food cost, lön och kassa i ett och samma system – byggt för svenska restauranger och svenska regler.</p>
-<a class="btn btn-dark" href="/restaurangsystem/">Läs mer och se priser</a>
+<section id="sa-funkar-det">
+<div class="wrap">
+<div class="intro"><h2>Från hyllan till siffran</h2><p>Ingen installation och ingen utbildning. Öppna appen i mobilen och börja skanna.</p></div>
+<div class="steps">
+<div class="step"><span class="n sg">01</span><h3>Skanna varorna</h3><p>Håll upp streckkoden mot kameran. Varan känns igen nästa gång – även i kylrum utan täckning.</p></div>
+<div class="step"><span class="n sg">02</span><h3>Inventera på minuter</h3><p>Räkna per lagerplats med stora knappar. Spara som PDF eller Excel till ägaren eller revisorn.</p></div>
+<div class="step"><span class="n sg">03</span><h3>Se vad rätterna kostar</h3><p>Lägg in recepten en gång. Appen räknar food cost per tallrik och visar svinnet.</p></div>
 </div>
-<ul class="sys-list"><li>Smart schemaläggning</li><li>Stämpelklocka på iPad</li><li>Bokningar och bordskarta</li><li>Lön med Skatteverkets tabeller</li><li>Lönespecar i personalappen</li><li>Försäljningsanalys och rapporter</li><li>Kassa för bord och bar</li></ul>
 </div>
 </section>
-<section id="om">
-<div class="wrap about">
-<div class="photo"><svg width="72" height="77" viewBox="0 0 60 64" aria-hidden="true"><path d="M16 24 L30 10 L44 24" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M10 40 L30 20 L50 40" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M4 56 L30 30 L56 56" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/></svg><p class="sg">Ingen kock ska behöva gissa vad en tallrik kostar.</p></div>
+
+<section id="om" class="about">
+<div class="wrap about-grid">
+<p class="quote sg">”Ingen kock ska behöva gissa vad en tallrik kostar.”</p>
 <div class="about-text">
-<p class="kicker" style="color:var(--text2)">OM NORDIC MARGINS</p>
-<h2>Från köket, inte från kontoret</h2>
-<p>Jag heter Olliver och är kökschef i Örebro. Varje vecka ser jag samma sak: grädden, köttet och fisken blir dyrare – men menyn står still. Inte för att någon slarvar, utan för att ingen hinner räkna.</p>
-<p>Därför startade jag Nordic Margins och byggde Marginal – verktyget jag själv saknade i köket. Det räknar åt dig, med samma prislistor och samma vardag som du har.</p>
-<div class="principles">
-<div class="principle"><h3>Per portion</h3><p>Varje rätt får sin egen siffra – inte ett snitt för hela köket.</p></div>
-<div class="principle"><h3>Köksspråk</h3><p>Portioner, svinn och leverantörer. Inga konsultord.</p></div>
-<div class="principle"><h3>Beslut</h3><p>Du får en lista över vad du ska göra, inte en rapport att läsa.</p></div>
-</div>
-<p class="signature sg">– Olliver, grundare</p>
+<p>Jag heter Olliver och är kökschef i Örebro. Råvarorna blir dyrare varje vecka, men menyn står still – inte för att någon slarvar, utan för att ingen hinner räkna.</p>
+<p>Därför startade jag Nordic Margins och byggde Marginal: verktyget jag själv saknade i köket.</p>
+<p class="sign sg">– Olliver, grundare</p>
 </div>
 </div>
 </section>
 
-<section id="nyhetsbrev" class="nl">
-<div class="wrap nl-grid">
-<div class="nl-text">
-<p class="kicker" style="color:var(--text2)">NYHETSBREV</p>
+<section id="kontakt">
+<div class="wrap grid2">
+<div class="box mint nl" id="nyhetsbrev">
+<p class="kicker" style="color:var(--granskog)">NYHETSBREV</p>
 <h2>Marginalbrevet</h2>
-<p>Ett mejl i månaden för kockar och krögare som vill tjäna mer på varje tallrik.</p>
-<ul class="nl-list">
-<li>Ett kalkyltips du kan använda samma dag</li>
-<li>En uträknad rätt – före och efter</li>
-<li>Vad som händer med råvarupriserna just nu</li>
-</ul>
-<div class="nl-gift"><strong>🎁 På köpet: gratis food cost-mall i Excel</strong><span>Räkna ut food cost, kronor kvar per tallrik och målpris för varje rätt på menyn. Du får mallen direkt när du bekräftar din prenumeration.</span></div>
-</div>
-<div class="nl-box">
+<p>Ett mejl i månaden: ett kalkyltips, en uträknad rätt och läget för råvarupriserna. Gratis food cost-mall i Excel på köpet.</p>
 <div class="sib-form">
 <div id="sib-form-container" class="sib-form-container">
 <div id="error-message" class="sib-form-message-panel" style="font-size:15px;text-align:left;color:#661d1d;background-color:#ffeded;border-color:#ff4949;">
@@ -335,22 +268,16 @@ Prenumerera – gratis
 </div>
 </div>
 </div>
-</div>
-</section>
-
-<section id="kontakt" class="contact">
-<div class="wrap contact-grid">
-<div class="contact-info">
+<div class="box vit">
+<p class="kicker">KONTAKT</p>
 <h2>Hör av dig</h2>
-<p>Vill du boka en menyanalys eller en utbildning, har frågor om Marginal-appen eller vill du vara med när restaurangsystemet med kassa öppnar? Berätta lite om er, så hör jag av mig inom två arbetsdagar.</p>
-<p><a href="mailto:info@nordicmargins.se">info@nordicmargins.se</a></p>
-</div>
+<p>Menyanalys, utbildning, appen eller restaurangsystemet – berätta lite om er så svarar jag inom två arbetsdagar. Eller mejla <a href="mailto:info@nordicmargins.se">info@nordicmargins.se</a>.</p>
 <form id="kontaktform" novalidate>
 <input type="hidden" name="access_key" value="8f15ee07-9187-44c9-8315-139dba990593">
 <input type="hidden" name="subject" id="amne-subject" value="Ny förfrågan – nordicmargins.se">
 <input type="hidden" name="from_name" value="Nordic Margins hemsida">
 <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
-<label>Vad gäller det?<select name="Ärende" id="amne" required style="font:inherit;font-weight:400;font-size:16px;padding:12px 14px;border:1px solid #b9b2a2;border-radius:10px;background:#fff;color:var(--granskog)">
+<label>Vad gäller det?<select name="Ärende" id="amne" required>
 <option value="Menyanalys">Menyanalys</option>
 <option value="Utbildning – workshop för vårt kök">Utbildning – workshop för vårt kök</option>
 <option value="Utbildning – gästlektion för skola">Utbildning – gästlektion för skola</option>
@@ -366,9 +293,10 @@ Prenumerera – gratis
 <label>Telefon (valfritt)<input type="tel" name="Telefon" autocomplete="tel"></label>
 <label>Meddelande<textarea name="Meddelande" rows="4" placeholder="Berätta gärna kort om er – t.ex. antal rätter på menyn, antal anställda, om ni har bordsservering eller bar, hur många som ska gå utbildningen eller vilken klass det gäller."></textarea></label>
 <p style="margin:0;font-size:13px;line-height:1.5;color:var(--text2)">Vi använder dina uppgifter för att svara dig. Läs mer i vår <a href="/integritet.html" style="color:var(--granskog)">integritetspolicy</a>.</p>
-<button class="btn btn-dark" type="submit">Skicka</button>
+<button class="btn btn-dark btn-sm" type="submit">Skicka</button>
 <p id="formstatus" role="status" aria-live="polite" style="margin:0;font-size:15px;font-weight:600"></p>
 </form>
+</div>
 </div>
 </section>
 </main>
@@ -376,8 +304,8 @@ Prenumerera – gratis
 <footer>
 <div class="wrap foot">
 <a class="brand sg" href="/" style="font-size:16px"><svg width="22" height="23" viewBox="0 0 60 64" aria-hidden="true"><path d="M16 24 L30 10 L44 24" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M10 40 L30 20 L50 40" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/><path d="M4 56 L30 30 L56 56" fill="none" stroke="#C6F0D0" stroke-width="6" stroke-linecap="square"/></svg>Nordic Margins</a>
-<div class="footlinks"><a href="/support/">Support</a><a href="/villkor.html">Allmänna villkor</a><a href="/integritet.html">Integritetspolicy</a></div>
-<p>Enskild firma · Org.nr 000524-8737 · Godkänd för F-skatt · nordicmargins.se</p>
+<nav aria-label="Sidfot"><a href="/support/">Support</a><a href="/villkor.html">Allmänna villkor</a><a href="/integritet.html">Integritetspolicy</a><a href="/en/">English</a></nav>
+<p>Enskild firma · Org.nr 000524-8737 · Godkänd för F-skatt</p>
 </div>
 </footer>
 <script>
